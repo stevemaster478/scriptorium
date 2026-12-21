@@ -1,0 +1,70 @@
+---
+import TopicChip from '../../components/TopicChip.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, getTopics } from '../../lib/posts';
+
+const topics = getTopics(await getPosts());
+const popular = topics.slice(0, 8);
+const byLetter = Map.groupBy(
+	[...topics].sort((a, b) => a.label.localeCompare(b.label, 'it', { sensitivity: 'base' })),
+	(t) => t.label.normalize('NFD').replace(/[^\p{L}]/gu, '').charAt(0).toUpperCase() || '·',
+);
+---
+
+<BaseLayout title="Argomenti" description="Tutti gli argomenti trattati nel blog, dai più frequenti all'indice alfabetico.">
+	<div class="prose">
+		<h1>Argomenti</h1>
+		{
+			topics.length === 0 ? (
+				<p class="muted">Ancora nessun argomento.</p>
+			) : (
+				<>
+					<h2>I più trattati</h2>
+					<p class="chips">
+						{popular.map((t) => (
+							<TopicChip {...t} />
+						))}
+					</p>
+					<h2>Indice alfabetico</h2>
+					<dl class="index">
+						{[...byLetter].map(([letter, list]) => (
+							<div>
+								<dt>{letter}</dt>
+								<dd>
+									{list.map((t) => (
+										<TopicChip {...t} small />
+									))}
+								</dd>
+							</div>
+						))}
+					</dl>
+				</>
+			)
+		}
+	</div>
+</BaseLayout>
+
+<style>
+	.chips,
+	dd {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.index div {
+		display: grid;
+		grid-template-columns: 2.5rem 1fr;
+		align-items: baseline;
+		padding: 0.6rem 0;
+		border-bottom: 1px solid var(--border);
+	}
+	dt {
+		font-family: var(--font-amiri), serif;
+		font-size: 1.5rem;
+		color: var(--gold);
+		font-weight: 700;
+	}
+	dd {
+		margin: 0;
+	}
+</style>

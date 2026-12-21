@@ -1,12 +1,11 @@
 ---
 import { CATEGORIES, type CategoryKey } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPosts, slugifyTag } from '../../lib/posts';
+import { getPosts } from '../../lib/posts';
 import { url } from '../../lib/url';
 
 const posts = await getPosts();
 const count = (key: CategoryKey) => posts.filter((p) => p.data.category === key).length;
-const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort((a, b) => a.localeCompare(b, 'it'));
 ---
 
 <BaseLayout title="Categorie" description="Gli articoli divisi per disciplina e per argomento.">
@@ -24,18 +23,6 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort((a, b) => a.lo
 			))
 		}
 	</ul>
-	{
-		tags.length > 0 && (
-			<>
-				<h2>Argomenti</h2>
-				<p class="tags">
-					{tags.map((t) => (
-						<a class="tag" href={url(`/tag/${slugifyTag(t)}/`)}>#{t}</a>
-					))}
-				</p>
-			</>
-		)
-	}
 </BaseLayout>
 
 <style>
@@ -71,10 +58,5 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort((a, b) => a.lo
 	}
 	.n {
 		font-size: 0.85rem;
-	}
-	.tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
 	}
 </style>

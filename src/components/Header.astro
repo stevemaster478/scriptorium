@@ -6,6 +6,7 @@ const links = [
 	{ href: '/', label: 'Home' },
 	{ href: '/blog/', label: 'Articoli' },
 	{ href: '/categorie/', label: 'Categorie' },
+	{ href: '/argomenti/', label: 'Argomenti' },
 	{ href: '/chi-sono/', label: 'Chi sono' },
 ];
 
@@ -78,14 +79,27 @@ const isActive = (href: string) => {
 		padding: 0;
 	}
 	nav a {
+		position: relative;
 		color: var(--parchment);
 		text-decoration: none;
 		padding: 0.35rem 0;
-		border-bottom: 2px solid transparent;
+		transition: color 0.2s;
+	}
+	nav a::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		height: 2px;
+		background: var(--gold);
+		transform: scaleX(0);
+		transition: transform 0.25s ease;
 	}
 	nav a:hover,
 	nav a[aria-current='page'] {
-		border-bottom-color: var(--gold);
 		color: var(--gold-light);
+	}
+	nav a:hover::after,
+	nav a[aria-current='page']::after {
+		transform: scaleX(1);
 	}
 </style>

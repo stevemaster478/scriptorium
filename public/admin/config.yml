@@ -51,7 +51,7 @@ collections:
           - { label: 'Ḥadīṯ', value: hadith }
           - { label: 'Fiqh', value: fiqh }
           - { label: 'Sīra', value: sira }
-          - { label: 'Taʾrīḫ', value: tarih }
+          - { label: 'Tārīḫ', value: tarih }
           - { label: 'Luġa', value: luga }
           - { label: 'Fawāʾid', value: fawaid }
           - { label: 'Varie', value: varie }

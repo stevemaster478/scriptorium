@@ -36,8 +36,8 @@ title: Titolo
 titleAr: العنوان        # facoltativo
 description: Riassunto breve
 pubDate: 2026-12-21
-category: aqida          # aqida, manhag, tafsir, hadith, fiqh, sira, tarih, luga, fawaid, varie
-tags: [tawḥīd]
+category: aqida          # aqida, manhag, tafsir, hadith, fiqh, sira, tarih (Tārīḫ), luga, fawaid, varie
+tags: [Tawḥīd]           # argomenti: compaiono come etichette e in /argomenti/
 heroImage: /scriptorium/media/copertina.jpg   # facoltativo
 draft: false
 attachments:
@@ -48,7 +48,15 @@ attachments:
 Testo dell'articolo…
 ```
 
-I file vanno in `public/media/`. Nei file `.mdx` puoi inserire un allegato nel testo con `<Attachment file="/scriptorium/media/x.pdf" title="…" />`.
+I file vanno in `public/media/`. Nei file `.mdx` puoi usare questi componenti nel testo:
+
+```mdx
+<Quran sura="al-Baqara" ref="2:255" ar="…testo arabo…" en="…trad. al-Hilālī & Muḥsin Ḫān (facoltativa)…" />
+<Hadith source="Ṣaḥīḥ al-Buḫārī, n. 1" ar="…testo arabo…" en="…trad. Muḥsin Ḫān (facoltativa)…" />
+<Attachment file="/scriptorium/media/x.pdf" title="…" />
+```
+
+I passi coranici e i detti profetici non si traducono in italiano: solo testo arabo ed eventualmente la traduzione inglese dei significati di al-Hilālī e Muḥsin Ḫān.
 
 ## Allegati supportati
 

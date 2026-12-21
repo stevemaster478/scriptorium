@@ -1,0 +1,48 @@
+---
+// Detto profetico: testo arabo, fonte e (facoltativa) traduzione inglese dei
+// significati di Muḥsin Ḫān (Ṣaḥīḥ al-Buḫārī). Nei post .mdx:
+//   <Hadith ar="…" source="al-Buḫārī, n. 71" en="…" />
+interface Props {
+	ar: string;
+	source: string;
+	en?: string;
+	/** Autore della traduzione inglese. */
+	translator?: string;
+}
+
+const { ar, source, en, translator = 'Muḥammad Muḥsin Ḫān' } = Astro.props;
+---
+
+<figure class="hadith">
+	<blockquote>
+		<p class="ar" lang="ar" dir="rtl">«{ar}»</p>
+		{en && <p class="en" lang="en">“{en}”</p>}
+	</blockquote>
+	<figcaption>
+		{source}
+		{en && <span> · trad. dei significati: {translator}</span>}
+	</figcaption>
+</figure>
+
+<style>
+	.hadith {
+		margin: 2rem 0;
+	}
+	blockquote {
+		margin: 0;
+	}
+	.ar {
+		margin: 0;
+		color: var(--accent);
+	}
+	.en {
+		font-style: italic;
+		margin: 0.5rem 0 0;
+	}
+	figcaption {
+		font-size: 0.85rem;
+		color: var(--muted);
+		margin-top: 0.4rem;
+		padding-inline-start: 1.25rem;
+	}
+</style>

@@ -2,50 +2,58 @@
 import { Image } from 'astro:assets';
 import Calligrafia from '../assets/calligrafia.jpg';
 import PostCard from '../components/PostCard.astro';
-import { AUTHOR, AUTHOR_AR, BASMALA, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import Quran from '../components/Quran.astro';
+import { AUTHOR, AUTHOR_AR, BASMALA, CATEGORIES, SITE_DESCRIPTION, SITE_TITLE, type CategoryKey } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPosts } from '../lib/posts';
 import { url } from '../lib/url';
 
-const posts = (await getPosts()).slice(0, 6);
+const all = await getPosts();
+const posts = all.slice(0, 6);
+const used = (Object.keys(CATEGORIES) as CategoryKey[])
+	.map((key) => ({ key, ...CATEGORIES[key], n: all.filter((p) => p.data.category === key).length }))
+	.filter((c) => c.n > 0);
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} wide>
 	<section class="hero" slot="hero">
-		<p class="basmala" lang="ar" dir="rtl">{BASMALA}</p>
-		<Image
-			src={Calligrafia}
-			alt={`Calligrafia araba: ${AUTHOR_AR} (${AUTHOR})`}
-			widths={[480, 800, 1200]}
-			sizes="(max-width: 40rem) 100vw, 36rem"
-			loading="eager"
-			fetchpriority="high"
-			class="calligrafia"
-		/>
-		<h1>{AUTHOR}</h1>
-		<p class="lead">{SITE_DESCRIPTION}</p>
-		<blockquote class="ayah">
-			<p lang="ar" dir="rtl">
-				وَٱلسَّـٰبِقُونَ ٱلْأَوَّلُونَ مِنَ ٱلْمُهَـٰجِرِينَ وَٱلْأَنصَارِ وَٱلَّذِينَ ٱتَّبَعُوهُم بِإِحْسَـٰنٍ رَّضِىَ ٱللَّهُ عَنْهُمْ وَرَضُوا۟ عَنْهُ …
-			</p>
-			<p>
-				«I primi precursori tra gli emigrati (al-muhāǧirūn) e gli ausiliari (al-anṣār), e coloro che li hanno
-				seguiti nel bene: Allāh è soddisfatto di loro ed essi sono soddisfatti di Lui…»
-			</p>
-			<footer class="muted">— Sūrat al-Tawba, 9:100 (traduzione del significato)</footer>
-		</blockquote>
+		<div class="glow" aria-hidden="true"></div>
+		<p class="basmala reveal" lang="ar" dir="rtl">{BASMALA}</p>
+		<div class="frame reveal">
+			<Image
+				src={Calligrafia}
+				alt={`Calligrafia araba: ${AUTHOR_AR} (${AUTHOR})`}
+				widths={[480, 800, 1200]}
+				sizes="(max-width: 40rem) 100vw, 34rem"
+				loading="eager"
+				fetchpriority="high"
+				class="calligrafia"
+			/>
+		</div>
+		<h1 class="reveal">{AUTHOR}</h1>
+		<p class="lead reveal">{SITE_DESCRIPTION}</p>
+		<div class="ayah reveal">
+			<Quran
+				sura="al-Tawba"
+				ref="9:100"
+				partial
+				ar="وَٱلسَّـٰبِقُونَ ٱلْأَوَّلُونَ مِنَ ٱلْمُهَـٰجِرِينَ وَٱلْأَنصَارِ وَٱلَّذِينَ ٱتَّبَعُوهُم بِإِحْسَـٰنٍ رَّضِىَ ٱللَّهُ عَنْهُمْ وَرَضُوا۟ عَنْهُ"
+				en="And the foremost to embrace Islâm of the Muhâjirûn (those who migrated from Makkah to Al-Madinah) and the Ansâr (the citizens of Al-Madinah who helped and gave aid to the Muhâjirûn) and also those who followed them exactly (in Faith). Allâh is well-pleased with them as they are well-pleased with Him…"
+			/>
+		</div>
+		<a class="scroll-cue" href="#ultimi" aria-label="Vai agli ultimi articoli"><span aria-hidden="true">⌄</span></a>
 	</section>
 
 	<section aria-labelledby="ultimi">
 		<div class="section-head">
 			<h2 id="ultimi">Ultimi articoli</h2>
-			<a class="btn" href={url('/blog/')}>Tutti gli articoli →</a>
+			<a class="btn" href={url('/blog/')}>Tutti gli articoli <span aria-hidden="true">→</span></a>
 		</div>
 		{
 			posts.length ? (
 				<div class="grid">
-					{posts.map((post) => (
-						<PostCard post={post} />
+					{posts.map((post, i) => (
+						<PostCard post={post} featured={i === 0} />
 					))}
 				</div>
 			) : (
@@ -53,57 +61,99 @@ const posts = (await getPosts()).slice(0, 6);
 			)
 		}
 	</section>
+
+	{
+		used.length > 0 && (
+			<section aria-labelledby="discipline" class="disc">
+				<h2 id="discipline">Esplora per disciplina</h2>
+				<ul>
+					{used.map((c) => (
+						<li>
+							<a href={url(`/categorie/${c.key}/`)}>
+								<span class="ar" lang="ar" dir="rtl">{c.ar}</span>
+								<span>{c.label}</span>
+								<span class="n">{c.n}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
 </BaseLayout>
 
 <style>
 	.hero {
+		position: relative;
+		overflow: hidden;
 		text-align: center;
-		padding: 2.5rem 1rem 3rem;
+		padding: 2.5rem 1rem 3.5rem;
 		background: radial-gradient(ellipse at center, var(--maroon-500) 0%, var(--maroon-900) 60%, var(--maroon-950) 100%);
 		color: var(--parchment);
+		--quran-ink: var(--gold-light);
+		--quran-en: var(--parchment);
+		--quran-cap: var(--gold-light);
+		--accent: var(--gold-light);
+	}
+	.glow {
+		position: absolute;
+		inset: -20%;
+		background: conic-gradient(from 0deg, transparent 0 20%, rgb(224 180 106 / 0.12) 25%, transparent 30% 70%, rgb(224 180 106 / 0.1) 75%, transparent 80%);
+		pointer-events: none;
 	}
 	.basmala {
 		color: var(--gold-light);
 		margin: 0 0 1rem;
 		font-size: 1.9rem;
+		position: relative;
 	}
-	.hero :global(.calligrafia) {
-		width: min(36rem, 100%);
+	.frame {
+		position: relative;
+		width: min(34rem, 100%);
+		margin-inline: auto;
+		border-radius: 50%;
+		box-shadow: 0 0 0 3px var(--gold), 0 20px 60px rgb(0 0 0 / 0.5);
+	}
+	.frame::after {
+		content: '';
+		position: absolute;
+		inset: -10px;
+		border-radius: 50%;
+		border: 1px dashed rgb(224 180 106 / 0.55);
+	}
+	.frame :global(.calligrafia) {
+		display: block;
+		width: 100%;
 		height: auto;
 		border-radius: 50%;
 		aspect-ratio: 1;
 		object-fit: cover;
-		box-shadow: 0 0 0 3px var(--gold), 0 20px 60px rgb(0 0 0 / 0.5);
 	}
 	h1 {
 		color: var(--parchment);
 		margin: 1.75rem 0 0.25rem;
+		position: relative;
 	}
 	.lead {
 		max-width: 40rem;
 		margin: 0 auto;
 		font-size: 1.15rem;
 		opacity: 0.92;
+		position: relative;
 	}
 	.ayah {
-		max-width: 42rem;
-		margin: 2rem auto 0;
-		background: rgb(0 0 0 / 0.22);
-		border: 1px solid rgb(224 180 106 / 0.4);
-		border-radius: var(--radius);
-		color: var(--parchment);
+		max-width: 44rem;
+		margin: 1.5rem auto 0;
+		position: relative;
 	}
-	.ayah p[lang='ar'] {
+	.scroll-cue {
+		display: inline-block;
+		margin-top: 1rem;
 		color: var(--gold-light);
-		margin: 0 0 0.5rem;
-	}
-	.ayah p {
-		margin: 0 0 0.5rem;
-	}
-	.ayah .muted {
-		color: var(--gold-light);
-		opacity: 0.8;
-		font-size: 0.9rem;
+		font-size: 2rem;
+		text-decoration: none;
+		line-height: 1;
+		position: relative;
 	}
 	.section-head {
 		display: flex;
@@ -116,5 +166,100 @@ const posts = (await getPosts()).slice(0, 6);
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
 		gap: 1.5rem;
+	}
+	.disc ul {
+		list-style: none;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+	.disc a {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.5rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--surface);
+		text-decoration: none;
+		transition: border-color 0.2s, transform 0.2s;
+	}
+	.disc a:hover {
+		border-color: var(--gold);
+		transform: translateY(-2px);
+	}
+	.disc .ar {
+		color: var(--gold);
+		font-size: 1.15rem;
+	}
+	.disc .n {
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.reveal {
+			animation: fade-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		}
+		.reveal:nth-child(3) {
+			animation-delay: 0.15s;
+		}
+		.reveal:nth-child(4) {
+			animation-delay: 0.35s;
+		}
+		.reveal:nth-child(5) {
+			animation-delay: 0.5s;
+		}
+		.reveal:nth-child(6) {
+			animation-delay: 0.65s;
+		}
+		.frame {
+			animation:
+				fade-up 0.9s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+				halo 6s 1s ease-in-out infinite;
+		}
+		.frame::after {
+			animation: spin 60s linear infinite;
+		}
+		.frame :global(.calligrafia) {
+			animation: ink 1.6s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		}
+		.glow {
+			animation: spin 40s linear infinite;
+		}
+		.scroll-cue {
+			animation: bob 2.4s ease-in-out infinite;
+		}
+	}
+	@keyframes fade-up {
+		from {
+			opacity: 0;
+			transform: translateY(18px);
+		}
+	}
+	@keyframes ink {
+		from {
+			clip-path: circle(0% at 50% 50%);
+			filter: blur(6px) brightness(1.4);
+		}
+		to {
+			clip-path: circle(75% at 50% 50%);
+		}
+	}
+	@keyframes halo {
+		50% {
+			box-shadow: 0 0 0 3px var(--gold), 0 0 50px 6px rgb(224 180 106 / 0.35), 0 20px 60px rgb(0 0 0 / 0.5);
+		}
+	}
+	@keyframes spin {
+		to {
+			transform: rotate(1turn);
+		}
+	}
+	@keyframes bob {
+		50% {
+			transform: translateY(6px);
+		}
 	}
 </style>

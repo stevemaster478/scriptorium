@@ -40,6 +40,39 @@
 	box-sizing: border-box;
 }
 
+/* Transizioni fluide tra le pagine (View Transitions native, senza JavaScript):
+   intestazione e piè di pagina restano fermi, il contenuto si dissolve. */
+@view-transition {
+	navigation: auto;
+}
+.site-header {
+	view-transition-name: header;
+}
+.site-footer {
+	view-transition-name: footer;
+}
+main {
+	view-transition-name: main;
+}
+::view-transition-old(main) {
+	animation: 0.18s ease-in both vt-out;
+}
+::view-transition-new(main) {
+	animation: 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both vt-in;
+}
+@keyframes vt-out {
+	to {
+		opacity: 0;
+		transform: translateY(-8px);
+	}
+}
+@keyframes vt-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+
 html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
@@ -259,10 +292,32 @@ td {
 	}
 }
 
+html {
+	scroll-behavior: smooth;
+}
+
 @media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
 	* {
 		animation: none !important;
 		transition: none !important;
 		scroll-behavior: auto !important;
 	}
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+[hidden] {
+	display: none !important;
 }

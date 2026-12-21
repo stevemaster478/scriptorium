@@ -34,8 +34,9 @@ const ogURL = new URL(og, Astro.site);
 <meta name="author" content={AUTHOR} />
 {noindex && <meta name="robots" content="noindex" />}
 
-<Font cssVariable="--font-noto-serif" preload />
-<Font cssVariable="--font-amiri" preload />
+<!-- Si precaricano solo i file usati subito; gli altri arrivano quando servono. -->
+<Font cssVariable="--font-noto-serif" preload={[{ weight: '400', style: 'normal', subset: 'latin' }]} />
+<Font cssVariable="--font-amiri" preload={[{ weight: '400', style: 'normal', subset: 'arabic' }]} />
 
 <link rel="canonical" href={canonicalURL} />
 <title>{fullTitle}</title>

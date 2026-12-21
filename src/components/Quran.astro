@@ -1,0 +1,62 @@
+---
+// Passo coranico: testo arabo, riferimento e (facoltativa) traduzione inglese
+// dei significati di al-Hilālī e Muḥsin Ḫān. Nei post .mdx:
+//   <Quran sura="al-Tawba" ref="9:100" ar="…" en="…" />
+interface Props {
+	ar: string;
+	/** Nome della sūra in traslitterazione DIN 31635, es. "al-Tawba". */
+	sura: string;
+	/** Riferimento numerico, es. "9:100". */
+	ref: string;
+	/** Traduzione inglese dei significati (al-Hilālī & Muḥsin Ḫān). */
+	en?: string;
+	partial?: boolean;
+}
+
+const { ar, sura, ref, en, partial = false } = Astro.props;
+---
+
+<figure class="quran">
+	<blockquote>
+		<p class="ar" lang="ar" dir="rtl">﴿ {ar}{partial && ' …'} ﴾</p>
+		{en && <p class="en" lang="en">{en}</p>}
+	</blockquote>
+	<figcaption>
+		Sūrat {sura}, {ref}
+		{en && <span class="tr"> · trad. dei significati: al-Hilālī & Muḥsin Ḫān</span>}
+	</figcaption>
+</figure>
+
+<style>
+	.quran {
+		margin: 2rem 0;
+	}
+	blockquote {
+		margin: 0;
+		border-inline-start: 0;
+		border-block: 1px solid var(--gold);
+		border-radius: 0;
+		background: transparent;
+		padding: 1rem 0.5rem;
+		text-align: center;
+	}
+	.ar {
+		color: var(--quran-ink, var(--accent));
+		font-size: 1.6em;
+		line-height: 2.1;
+		margin: 0;
+		text-align: center !important;
+	}
+	.en {
+		font-style: italic;
+		margin: 0.75rem 0 0;
+		text-align: center !important;
+		color: var(--quran-en, inherit);
+	}
+	figcaption {
+		text-align: center;
+		font-size: 0.85rem;
+		color: var(--quran-cap, var(--muted));
+		margin-top: 0.5rem;
+	}
+</style>

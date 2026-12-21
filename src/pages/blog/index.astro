@@ -1,23 +1,171 @@
 ---
 import PostCard from '../../components/PostCard.astro';
+import { CATEGORIES, type CategoryKey } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPosts } from '../../lib/posts';
 
 const posts = await getPosts();
+const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => posts.some((p) => p.data.category === k));
 ---
 
-<BaseLayout title="Articoli" description="Tutti gli articoli, dal più recente." wide>
+<BaseLayout title="Articoli" description="Tutti gli articoli: cerca per parola, filtra per disciplina." wide>
 	<h1>Articoli</h1>
-	<p class="muted">{posts.length} articol{posts.length === 1 ? 'o' : 'i'}</p>
-	<div class="grid">
-		{posts.map((post) => <PostCard post={post} />)}
+
+	<form class="tools" role="search" id="filtri">
+		<label class="search">
+			<span class="sr-only">Cerca negli articoli</span>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+			<input type="search" name="q" placeholder="Cerca: titolo, argomento, parola…  (es. tawhid, ṣalāt)" autocomplete="off" />
+		</label>
+		{
+			cats.length > 1 && (
+				<fieldset class="cats">
+					<legend class="sr-only">Disciplina</legend>
+					<label>
+						<input type="radio" name="c" value="" checked />
+						<span>Tutte</span>
+					</label>
+					{cats.map((k) => (
+						<label>
+							<input type="radio" name="c" value={k} />
+							<span>{CATEGORIES[k].label}</span>
+						</label>
+					))}
+				</fieldset>
+			)
+		}
+	</form>
+
+	<p class="muted count" aria-live="polite" id="conteggio">{posts.length} articol{posts.length === 1 ? 'o' : 'i'}</p>
+	<div class="grid" id="elenco">
+		{posts.map((post, i) => <PostCard post={post} featured={i === 0} />)}
 	</div>
+	<p class="empty muted" id="vuoto" hidden>Nessun articolo corrisponde alla ricerca.</p>
 </BaseLayout>
 
 <style>
+	.tools {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin: 1rem 0 1.5rem;
+	}
+	.search {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.6rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: var(--surface);
+		box-shadow: var(--shadow);
+		transition: border-color 0.2s;
+	}
+	.search:focus-within {
+		border-color: var(--gold);
+	}
+	.search svg {
+		width: 1.2rem;
+		height: 1.2rem;
+		fill: none;
+		stroke: var(--muted);
+		stroke-width: 2;
+		flex: none;
+	}
+	.search input {
+		flex: 1;
+		border: 0;
+		background: transparent;
+		font: inherit;
+		color: var(--text);
+		outline: none;
+		min-width: 0;
+	}
+	.cats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		border: 0;
+		padding: 0;
+		margin: 0;
+	}
+	.cats input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.cats span {
+		display: inline-block;
+		padding: 0.3rem 0.9rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		cursor: pointer;
+		font-size: 0.9rem;
+		transition:
+			background-color 0.2s,
+			color 0.2s,
+			border-color 0.2s;
+	}
+	.cats input:checked + span {
+		background: var(--maroon-700);
+		border-color: var(--maroon-700);
+		color: var(--parchment);
+	}
+	.cats input:focus-visible + span {
+		outline: 3px solid var(--gold);
+		outline-offset: 2px;
+	}
 	.grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
 		gap: 1.5rem;
 	}
+	.count {
+		margin: 0 0 1rem;
+		font-size: 0.9rem;
+	}
+	.empty {
+		text-align: center;
+		padding: 3rem 0;
+	}
 </style>
+
+<script>
+	// Ricerca e filtri immediati, tutto nel browser (nessun dato inviato o salvato).
+	const form = document.getElementById('filtri') as HTMLFormElement;
+	const cards = [...document.querySelectorAll<HTMLElement>('#elenco .card')];
+	const count = document.getElementById('conteggio')!;
+	const empty = document.getElementById('vuoto')!;
+	const norm = (s: string) =>
+		s
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f\u02be\u02bf\u064b-\u065f\u0670]/g, '')
+			.toLowerCase();
+	const index = cards.map((c) => norm(`${c.dataset.search} ${c.dataset.topics}`));
+
+	const params = new URLSearchParams(location.search);
+	form.q.value = params.get('q') ?? '';
+	const c = params.get('c');
+	if (c) (form.querySelector(`input[name=c][value="${CSS.escape(c)}"]`) as HTMLInputElement | null)?.click();
+
+	function apply() {
+		const words = norm(form.q.value).split(/\s+/).filter(Boolean);
+		const cat = (new FormData(form).get('c') as string) ?? '';
+		let shown = 0;
+		cards.forEach((card, i) => {
+			const ok = (!cat || card.dataset.category === cat) && words.every((w) => index[i].includes(w));
+			card.hidden = !ok;
+			card.classList.toggle('featured', ok && shown === 0 && !words.length && !cat);
+			if (ok) shown++;
+		});
+		count.textContent = `${shown} articol${shown === 1 ? 'o' : 'i'}`;
+		empty.hidden = shown > 0;
+		const url = new URL(location.href);
+		form.q.value ? url.searchParams.set('q', form.q.value) : url.searchParams.delete('q');
+		cat ? url.searchParams.set('c', cat) : url.searchParams.delete('c');
+		history.replaceState(null, '', url);
+	}
+	form.addEventListener('input', apply);
+	form.addEventListener('submit', (e) => e.preventDefault());
+	apply();
+</script>

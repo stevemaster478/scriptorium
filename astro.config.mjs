@@ -15,6 +15,15 @@ export default defineConfig({
 	site: SITE,
 	base: BASE || '/',
 	trailingSlash: 'ignore',
+	// Navigazione istantanea: le pagine vengono precaricate (e, sui browser che lo
+	// supportano, pre-renderizzate) quando il link entra nello schermo o al passaggio del mouse.
+	prefetch: {
+		prefetchAll: true,
+		defaultStrategy: 'viewport',
+	},
+	experimental: {
+		clientPrerender: true,
+	},
 	integrations: [
 		mdx(),
 		sitemap({
@@ -33,7 +42,7 @@ export default defineConfig({
 			name: 'Amiri',
 			cssVariable: '--font-amiri',
 			weights: ['400', '700'],
-			styles: ['normal', 'italic'],
+			styles: ['normal'],
 			subsets: ['arabic', 'latin', 'latin-ext'],
 			fallbacks: ['serif'],
 		},
@@ -41,7 +50,7 @@ export default defineConfig({
 			provider: fontProviders.fontsource(),
 			name: 'Noto Serif',
 			cssVariable: '--font-noto-serif',
-			weights: ['400', '600', '700'],
+			weights: ['400', '700'],
 			styles: ['normal', 'italic'],
 			subsets: ['latin', 'latin-ext'],
 			fallbacks: ['serif'],

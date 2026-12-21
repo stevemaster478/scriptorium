@@ -29,7 +29,7 @@ export const CATEGORIES = {
 	hadith: { label: 'Ḥadīṯ', ar: 'الحديث' },
 	fiqh: { label: 'Fiqh', ar: 'الفقه' },
 	sira: { label: 'Sīra', ar: 'السيرة' },
-	tarih: { label: 'Taʾrīḫ', ar: 'التاريخ' },
+	tarih: { label: 'Tārīḫ', ar: 'التاريخ' },
 	luga: { label: 'Luġa', ar: 'اللغة' },
 	fawaid: { label: 'Fawāʾid', ar: 'فوائد' },
 	varie: { label: 'Varie', ar: 'متفرقات' },

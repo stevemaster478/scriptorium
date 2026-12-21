@@ -16,6 +16,8 @@ Questo blog raccoglie articoli, traduzioni e benefici (*fawāʾid*) su ʿaqīda,
 
 I termini arabi sono traslitterati secondo la norma **DIN 31635**: ad esempio *ḥadīṯ*, *šarīʿa*, *ǧihād*, *ʿilm*, *Qurʾān*. Il segno ʿ indica la lettera ʿayn, il segno ʾ la hamza.
 
-> إِنَّمَا يَخْشَى ٱللَّهَ مِنْ عِبَادِهِ ٱلْعُلَمَـٰٓؤُا۟
-
-> «Tra i Suoi servi, temono Allāh solo i sapienti.» (Sūrat Fāṭir, 35:28 – traduzione del significato)
+> … إِنَّمَا يَخْشَى ٱللَّهَ مِنْ عِبَادِهِ ٱلْعُلَمَـٰٓؤُا۟ …
+>
+> *“It is only those who have knowledge among His slaves that fear Allâh.”*
+>
+> Sūrat Fāṭir, 35:28 · trad. dei significati: al-Hilālī & Muḥsin Ḫān

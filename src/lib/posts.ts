@@ -16,3 +16,44 @@ export function slugifyTag(tag: string): string {
 		.replace(/[^a-z0-9\u0600-\u06ff]+/g, '-')
 		.replace(/^-|-$/g, '');
 }
+
+/** Minuti di lettura stimati (≈ 200 parole al minuto). */
+export function readingTime(post: Post): number {
+	const words = (post.body ?? '').replace(/<[^>]+>|[#>*_`[\]()-]/g, ' ').split(/\s+/).filter(Boolean).length;
+	return Math.max(1, Math.round(words / 200));
+}
+
+export interface Topic {
+	slug: string;
+	label: string;
+	count: number;
+}
+
+/** Argomenti (tag) con il numero di articoli, dal più usato. */
+export function getTopics(posts: Post[]): Topic[] {
+	const map = new Map<string, Topic>();
+	for (const p of posts)
+		for (const t of p.data.tags) {
+			const slug = slugifyTag(t);
+			const cur = map.get(slug) ?? { slug, label: t, count: 0 };
+			cur.count++;
+			map.set(slug, cur);
+		}
+	return [...map.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'it'));
+}
+
+/** Articoli affini: stessi argomenti (peso 2) o stessa disciplina (peso 1). */
+export function relatedPosts(post: Post, posts: Post[], n = 3): Post[] {
+	const tags = new Set(post.data.tags.map(slugifyTag));
+	return posts
+		.filter((p) => p.id !== post.id)
+		.map((p) => ({
+			p,
+			score:
+				p.data.tags.filter((t) => tags.has(slugifyTag(t))).length * 2 + (p.data.category === post.data.category ? 1 : 0),
+		}))
+		.filter((x) => x.score > 0)
+		.sort((a, b) => b.score - a.score || b.p.data.pubDate.valueOf() - a.p.data.pubDate.valueOf())
+		.slice(0, n)
+		.map((x) => x.p);
+}
