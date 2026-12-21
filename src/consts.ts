@@ -34,7 +34,7 @@ export const SOCIAL: { label: string; url: string }[] = [];
 // Data dell'ultimo aggiornamento delle pagine legali.
 export const LEGAL_UPDATED = new Date('2026-12-22');
 
-// Categorie disponibili (devono corrispondere a public/admin/config.yml).
+// Categorie disponibili (devono corrispondere a src/admin/config.yml).
 // Traslitterazione secondo DIN 31635.
 export const CATEGORIES = {
 	aqida: { label: 'ʿAqīda', ar: 'العقيدة' },
@@ -51,7 +51,7 @@ export const CATEGORIES = {
 
 export type CategoryKey = keyof typeof CATEGORIES;
 
-// Tipi di risorse consigliate (devono corrispondere a public/admin/config.yml).
+// Tipi di risorse consigliate (devono corrispondere a src/admin/config.yml).
 export const RESOURCE_KINDS = {
 	siti: { label: 'Siti degli ʿulamāʾ', icon: 'globe' },
 	fatawa: { label: 'Fatāwā', icon: 'scale' },

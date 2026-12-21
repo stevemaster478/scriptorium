@@ -31,7 +31,7 @@ const used = (Object.keys(CATEGORIES) as CategoryKey[])
 			/>
 		</div>
 		<h1 class="name" aria-label={AUTHOR}>
-			<span class="lat" aria-hidden="true">{AUTHOR}</span>
+			<span class="lat" aria-hidden="true">{AUTHOR.split(' ').map((w, i) => <>{i > 0 && ' '}<span class="w">{w}</span></>)}</span>
 			<span class="ar" lang="ar" dir="rtl" aria-hidden="true">{AUTHOR_AR}</span>
 		</h1>
 		<p class="lead reveal">{SITE_DESCRIPTION}</p>
@@ -143,6 +143,27 @@ const used = (Object.keys(CATEGORIES) as CategoryKey[])
 	}
 	.name > span {
 		grid-area: 1 / 1;
+	}
+	.name .w {
+		white-space: nowrap;
+	}
+	.name .lat {
+		text-wrap: balance;
+	}
+	@media (max-width: 640px) {
+		.hero {
+			padding: 1.75rem 0.75rem 2.75rem;
+		}
+		.basmala {
+			font-size: 1.5rem;
+		}
+		.frame {
+			width: 82%;
+		}
+		.name {
+			font-size: clamp(1.5rem, 6.8vw, 2rem);
+			margin-top: 1.4rem;
+		}
 	}
 	.name .ar {
 		font-size: 1.25em;

@@ -84,6 +84,14 @@ import { formatDate, url } from '../lib/url';
 			{!QUESTIONS_ENDPOINT && <span class="muted"> Al momento il modulo non è ancora attivo.</span>}
 		</p>
 
+		<h2 id="strumenti">Strumenti (orari, Qibla, zakāt)</h2>
+		<p>
+			Gli strumenti della pagina <a href={url('/strumenti/')}>Strumenti</a> funzionano interamente nel tuo browser. Se scegli «La mia posizione», il
+			browser ti chiede il permesso e le coordinate vengono usate solo sul dispositivo per calcolare orari e Qibla: non vengono inviate al sito né a
+			terzi, né salvate. Lo stesso vale per le cifre inserite nel calcolo della zakāt. La città scelta dall’elenco compare nell’indirizzo della pagina
+			(es. <code>?citta=roma</code>) solo per poterla condividere.
+		</p>
+
 		<h2>Link esterni e feed RSS</h2>
 		<p>
 			Gli articoli e la pagina <a href={url('/risorse/')}>Risorse</a> contengono link a siti esterni, che si aprono in una nuova scheda

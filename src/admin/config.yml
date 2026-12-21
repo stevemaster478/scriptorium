@@ -14,11 +14,12 @@ backend:
 
 # I file caricati (immagini, video, audio, PDF, documenti…) finiscono qui.
 media_folder: public/media
-# Percorso pubblico (include il nome del repository, perché il sito è su
-# https://stevemaster478.github.io/scriptorium/). Con un dominio personalizzato: /media
-public_folder: /scriptorium/media
+# Percorso pubblico dei file: il sito aggiunge da solo l'eventuale percorso base,
+# quindi funziona sia su stevemaster478.github.io/scriptorium sia su un dominio proprio.
+public_folder: /media
 
-site_url: https://stevemaster478.github.io/scriptorium/
+# Indirizzo del sito: inserito automaticamente durante la build (vedi src/pages/admin/config.yml.ts).
+site_url: __SITE_URL__
 locale: it
 
 collections:

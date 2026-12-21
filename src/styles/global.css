@@ -664,3 +664,73 @@ a.tile:hover .emoji,
 .align-left { text-align: left; }
 .align-center { text-align: center; }
 .align-right { text-align: right; }
+
+/* ---- Tabelle: su schermi stretti scorrono di lato invece di uscire dalla pagina ---- */
+.prose table {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+.prose table th,
+.prose table td {
+	min-width: 7rem;
+}
+
+/* ---- Telefoni ---- */
+@media (max-width: 640px) {
+	body {
+		font-size: 1rem;
+		line-height: 1.65;
+	}
+	.container {
+		width: min(100% - 1.5rem, 64rem);
+	}
+	main .page {
+		padding-block: 1.5rem 0.5rem;
+	}
+	h1 {
+		font-size: clamp(1.7rem, 7vw, 2.1rem);
+	}
+	h2 {
+		font-size: 1.45rem;
+	}
+	h3 {
+		font-size: 1.2rem;
+	}
+	.btn {
+		min-height: 2.5rem;
+		padding-inline: 1rem;
+	}
+	/* Evita lo zoom automatico di iOS sui campi dei moduli */
+	input,
+	select,
+	textarea {
+		font-size: 16px;
+	}
+	.prose blockquote {
+		margin-inline: 0;
+	}
+	th,
+	td {
+		padding: 0.45rem 0.55rem;
+	}
+}
+@media (max-width: 640px) {
+	.page-intro {
+		margin-bottom: 1.4rem;
+	}
+	.page-intro .ar-title {
+		font-size: 1.35rem;
+	}
+	.page-intro .lead {
+		font-size: 1rem;
+	}
+}
+/* Link e parole molto lunghe (es. indirizzi nelle note) vanno a capo invece di uscire dallo schermo */
+.prose {
+	overflow-wrap: break-word;
+}
+.prose a {
+	overflow-wrap: anywhere;
+}

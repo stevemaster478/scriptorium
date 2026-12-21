@@ -1,0 +1,848 @@
+---
+import PageIntro from '../../components/PageIntro.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { HIJRI_MONTHS } from '../../lib/hijri';
+import { CITIES, METHODS } from '../../lib/prayer';
+import { url } from '../../lib/url';
+
+const tools = [
+	{ id: 'preghiere', emoji: '🕰️', title: 'Orari delle preghiere', text: 'Le cinque preghiere, la metà e l’ultimo terzo della notte.' },
+	{ id: 'qibla', emoji: '🧭', title: 'Direzione della Qibla', text: 'Gradi da nord, distanza dalla Kaʿba e bussola sul telefono.' },
+	{ id: 'calendario', emoji: '📅', title: 'Calendario dell’Egira', text: 'Data di oggi, prossime ricorrenze e conversione delle date.' },
+	{ id: 'zakat', emoji: '⚖️', title: 'Calcolo della zakāt', text: 'Denaro, oro, argento e merci, confrontati con il niṣāb.' },
+];
+---
+
+<BaseLayout
+	title="Strumenti"
+	description="Strumenti per la giornata del musulmano: orari delle preghiere, Qibla, calendario dell’Egira e zakāt. Funzionano nel browser, senza inviare dati."
+	wide
+>
+	<PageIntro
+		kicker="Per ogni giorno"
+		icon="tool"
+		ar="أدوات نافعة"
+		title="Strumenti"
+		lead="Piccoli aiuti per la routine quotidiana. Tutto viene calcolato sul tuo dispositivo: la posizione e le cifre che inserisci non vengono inviate né salvate."
+	/>
+
+	<ul class="tiles jump-tiles">
+		{
+			tools.map((t) => (
+				<li class="reveal">
+					<div class="tile">
+						<span class="emoji" aria-hidden="true">{t.emoji}</span>
+						<h2 class="tile-title">
+							<a class="stretched" href={`#${t.id}`}>{t.title}</a>
+						</h2>
+						<p class="muted">{t.text}</p>
+					</div>
+				</li>
+			))
+		}
+	</ul>
+
+	<!-- Posizione, condivisa da orari e Qibla -->
+	<section id="preghiere" class="tool-box" aria-labelledby="h-preghiere">
+		<h2 id="h-preghiere" class="orn">🕰️ Orari delle preghiere</h2>
+		<div class="controls">
+			<label class="field">
+				<span>Città</span>
+				<select data-city>
+					{CITIES.map((c) => <option value={c.id}>{c.name}</option>)}
+					<option value="geo">📍 La mia posizione…</option>
+				</select>
+			</label>
+			<label class="field">
+				<span>Giorno</span>
+				<input type="date" data-date />
+			</label>
+			<label class="field grow">
+				<span>Metodo di calcolo</span>
+				<select data-method>
+					{Object.entries(METHODS).map(([id, m]) => <option value={id}>{m.label}</option>)}
+				</select>
+			</label>
+			<label class="field">
+				<span>ʿAṣr</span>
+				<select data-asr>
+					<option value="1">Ombra pari all’oggetto (maggioranza)</option>
+					<option value="2">Ombra doppia (ḥanafī)</option>
+				</select>
+			</label>
+		</div>
+		<p class="muted small" data-where aria-live="polite"></p>
+
+		<div class="next" data-next hidden>
+			<span class="muted">Prossima preghiera</span>
+			<strong data-next-name></strong>
+			<span class="countdown" data-countdown></span>
+		</div>
+
+		<ol class="times" data-times></ol>
+
+		<p class="muted small">
+			Gli orari sono calcolati astronomicamente, con un margine di prudenza: l’alba (fine del tempo del Fağr) è anticipata di 2 minuti, l’inizio di
+			Ẓuhr, ʿAṣr, Maġrib e ʿIšāʾ è posticipato di 2–3 minuti. Il calcolo è stato confrontato con quello di
+			<a href="https://www.waqti.app" target="_blank" rel="noopener noreferrer">Waqti</a>, con differenze di uno o due minuti al massimo. Per il
+			digiuno smetti di mangiare prima dell’orario indicato per il Fağr. Gli orari possono differire di qualche minuto da quelli della moschea della tua
+			città: in caso di dubbio segui la moschea. La «metà della notte», contata dal Maġrib al Fağr, segna la fine del tempo scelto
+			per l’ʿIšāʾ; l’ultimo terzo è il momento in cui Allāh discende al cielo più vicino, come riportato nei detti profetici.
+		</p>
+	</section>
+
+	<section id="qibla" class="tool-box" aria-labelledby="h-qibla">
+		<h2 id="h-qibla" class="orn">🧭 Direzione della Qibla</h2>
+		<div class="qibla">
+			<div class="rose" aria-hidden="true">
+				<span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">O</span>
+				<div class="dial" data-dial>
+					<div class="needle" data-needle><span>🕋</span></div>
+				</div>
+			</div>
+			<div class="qibla-info">
+				<p class="big"><strong data-qibla-deg>—</strong></p>
+				<p class="muted" data-qibla-text>Scegli una città o usa la tua posizione nella sezione degli orari.</p>
+				<button class="btn" type="button" data-compass hidden>📱 Usa la bussola del telefono</button>
+				<p class="muted small" data-compass-msg aria-live="polite"></p>
+			</div>
+		</div>
+		<p class="muted small">
+			La direzione è calcolata lungo il percorso più breve sulla superficie terrestre (cerchio massimo). La bussola dei telefoni risente di
+			magneti e oggetti metallici: tienilo in piano e lontano da questi.
+		</p>
+	</section>
+
+	<section id="calendario" class="tool-box" aria-labelledby="h-calendario">
+		<h2 id="h-calendario" class="orn">📅 Calendario dell’Egira</h2>
+		<p class="today-h">
+			<span class="muted">Oggi è</span>
+			<strong data-today-h>—</strong>
+			<span class="muted" data-today-g></span>
+		</p>
+
+		<h3>Prossime ricorrenze</h3>
+		<ul class="events" data-events></ul>
+
+		<h3>Converti una data</h3>
+		<div class="convert">
+			<div class="conv-box">
+				<label class="field">
+					<span>Dal calendario gregoriano</span>
+					<input type="date" data-conv-g />
+				</label>
+				<p class="result" data-conv-g-out aria-live="polite"></p>
+			</div>
+			<div class="conv-box">
+				<span class="field-title">Dal calendario dell’Egira</span>
+				<div class="row">
+					<input type="number" min="1" max="30" value="1" aria-label="Giorno" data-conv-hd />
+					<select aria-label="Mese" data-conv-hm>
+						{HIJRI_MONTHS.map((m, i) => <option value={i + 1}>{m}</option>)}
+					</select>
+					<input type="number" min="1343" max="1500" aria-label="Anno" data-conv-hy />
+				</div>
+				<p class="result" data-conv-h-out aria-live="polite"></p>
+			</div>
+		</div>
+		<p class="muted small">
+			Il calendario usato è quello di Umm al-Qurā (Arabia Saudita). L’inizio effettivo dei mesi, in particolare di Ramaḍān, di Šawwāl e di Ḏū
+			l-Ḥiǧǧa, dipende dall’avvistamento della luna nuova: le date qui sopra sono indicative.
+		</p>
+	</section>
+
+	<section id="zakat" class="tool-box" aria-labelledby="h-zakat">
+		<h2 id="h-zakat" class="orn">⚖️ Calcolo della zakāt</h2>
+		<p>
+			La zakāt (2,5%) è dovuta sui beni che raggiungono il niṣāb e restano in tuo possesso per un intero anno lunare (ḥawl). Inserisci i valori in
+			euro e i prezzi attuali al grammo di oro e argento.
+		</p>
+		<form class="zakat" data-zakat>
+			<fieldset class="zgroup">
+				<legend>Beni</legend>
+				<label class="field"><span>Contanti e conti correnti (€)</span><input type="number" min="0" step="any" inputmode="decimal" name="cash" /></label>
+				<label class="field"><span>Merci destinate alla vendita (€)</span><input type="number" min="0" step="any" inputmode="decimal" name="goods" /></label>
+				<label class="field"><span>Crediti che sicuramente recupererai (€)</span><input type="number" min="0" step="any" inputmode="decimal" name="debtsIn" /></label>
+				<label class="field"><span>Oro (grammi)</span><input type="number" min="0" step="any" inputmode="decimal" name="gold" /></label>
+				<label class="field"><span>Argento (grammi)</span><input type="number" min="0" step="any" inputmode="decimal" name="silver" /></label>
+			</fieldset>
+			<fieldset class="zgroup">
+				<legend>Da sottrarre e prezzi</legend>
+				<label class="field"><span>Debiti in scadenza da pagare ora (€)</span><input type="number" min="0" step="any" inputmode="decimal" name="debtsOut" /></label>
+				<label class="field"><span>Prezzo dell’oro (€/grammo, 24 carati)</span><input type="number" min="0" step="any" inputmode="decimal" name="goldPrice" /></label>
+				<label class="field"><span>Prezzo dell’argento (€/grammo)</span><input type="number" min="0" step="any" inputmode="decimal" name="silverPrice" /></label>
+				<label class="field">
+					<span>Niṣāb per il denaro</span>
+					<select name="nisab">
+						<option value="low">Il più basso tra oro e argento</option>
+						<option value="gold">Oro: 85 grammi</option>
+						<option value="silver">Argento: 595 grammi</option>
+					</select>
+				</label>
+			</fieldset>
+		</form>
+		<div class="zout" data-zout aria-live="polite">
+			<p class="muted">Inserisci i valori per vedere il risultato.</p>
+		</div>
+		<p class="muted small">
+			Il niṣāb corrisponde a 85 g d’oro o a 595 g d’argento. Per il denaro molti ʿulamāʾ indicano il valore più basso dei due, perché è più
+			vantaggioso per i poveri. Questo è un aiuto per i conti, non una fatwā: per casi particolari (gioielli d’uso, società, debiti a lungo termine)
+			chiedi a chi ha conoscenza, anche dalla pagina <a href={url('/domande/')}>Domande</a>.
+		</p>
+	</section>
+</BaseLayout>
+
+<script>
+	import { formatHijri, hijriParts, HIJRI_MONTHS } from '../../lib/hijri';
+	import { CITIES, distanceToKaaba, prayerTimes, qibla, type MethodId } from '../../lib/prayer';
+
+	const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+	const deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Rome';
+
+	/* ---------- Posizione ---------- */
+	type Place = { name: string; lat: number; lng: number; tz: string };
+	const params = new URLSearchParams(location.search);
+	const citySel = $<HTMLSelectElement>('[data-city]');
+	const startCity = CITIES.find((c) => c.id === params.get('citta')) ?? CITIES.find((c) => c.id === 'roma')!;
+	citySel.value = startCity.id;
+	let place: Place = startCity;
+
+	const dateIn = $<HTMLInputElement>('[data-date]');
+	const pad = (n: number) => String(n).padStart(2, '0');
+	const isoLocal = (d: Date, tz: string) => d.toLocaleDateString('en-CA', { timeZone: tz });
+	dateIn.value = isoLocal(new Date(), place.tz);
+
+	const where = $('[data-where]');
+	citySel.addEventListener('change', () => {
+		if (citySel.value === 'geo') {
+			if (!navigator.geolocation) {
+				where.textContent = 'Il browser non permette di conoscere la posizione.';
+				return;
+			}
+			where.textContent = 'Ricerca della posizione…';
+			navigator.geolocation.getCurrentPosition(
+				(p) => {
+					place = { name: 'La tua posizione', lat: p.coords.latitude, lng: p.coords.longitude, tz: deviceTz };
+					update();
+				},
+				() => (where.textContent = 'Posizione non disponibile: scegli una città dall’elenco.'),
+				{ enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
+			);
+			return;
+		}
+		place = CITIES.find((c) => c.id === citySel.value)!;
+		const u = new URL(location.href);
+		u.searchParams.set('citta', citySel.value);
+		history.replaceState(null, '', u);
+		update();
+	});
+
+	/* ---------- Orari ---------- */
+	const NAMES = [
+		['fajr', 'Fağr', 'الفجر'],
+		['sunrise', 'Šurūq (alba)', 'الشروق'],
+		['dhuhr', 'Ẓuhr', 'الظهر'],
+		['asr', 'ʿAṣr', 'العصر'],
+		['maghrib', 'Maġrib', 'المغرب'],
+		['isha', 'ʿIšāʾ', 'العشاء'],
+		['midnight', 'Metà della notte', 'منتصف الليل'],
+		['lastThird', 'Ultimo terzo della notte', 'الثلث الأخير'],
+	] as const;
+	const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+	const list = $('[data-times]');
+	const methodSel = $<HTMLSelectElement>('[data-method]');
+	const asrSel = $<HTMLSelectElement>('[data-asr]');
+	const time = (d: Date) => d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: place.tz });
+	const opts = () => ({ lat: place.lat, lng: place.lng, tz: place.tz, method: methodSel.value as MethodId, asr: (asrSel.value === '2' ? 2 : 1) as 1 | 2 });
+	const dayTimes = (iso: string) => {
+		const [y, m, d] = iso.split('-').map(Number);
+		return prayerTimes(y, m, d, opts());
+	};
+
+	function renderTimes() {
+		const t = dayTimes(dateIn.value || isoLocal(new Date(), place.tz));
+		list.replaceChildren(
+			...NAMES.map(([k, it, ar]) => {
+				const li = document.createElement('li');
+				li.dataset.key = k;
+				if (!PRAYERS.includes(k)) li.classList.add('aux');
+				li.innerHTML = `<span class="pn"><span class="it"></span><span class="ar" lang="ar" dir="rtl"></span></span><time></time>`;
+				li.querySelector('.it')!.textContent = it;
+				li.querySelector('.ar')!.textContent = ar;
+				li.querySelector('time')!.textContent = time(t[k]);
+				return li;
+			}),
+		);
+		const g = place.lat.toFixed(3) + '°, ' + place.lng.toFixed(3) + '°';
+		where.textContent = `${place.name} · ${g} · fuso ${place.tz}`;
+	}
+
+	/* Prossima preghiera, con conto alla rovescia */
+	const nextBox = $('[data-next]');
+	function tick() {
+		const now = new Date();
+		const today = isoLocal(now, place.tz);
+		const tomorrow = isoLocal(new Date(now.getTime() + 86400000), place.tz);
+		const cand = [
+			...PRAYERS.map((k) => ({ k, at: (dayTimes(today) as any)[k] as Date })),
+			{ k: 'fajr', at: dayTimes(tomorrow).fajr },
+		].find((c) => c.at > now);
+		if (!cand) return;
+		nextBox.hidden = false;
+		$('[data-next-name]').textContent = `${NAMES.find((n) => n[0] === cand.k)![1]} alle ${time(cand.at)}`;
+		const s = Math.max(0, Math.round((cand.at.getTime() - now.getTime()) / 1000));
+		$('[data-countdown]').textContent = `tra ${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+		list.querySelectorAll('li').forEach((li) => li.classList.toggle('is-next', dateIn.value === today && li.dataset.key === cand.k));
+	}
+
+	/* ---------- Qibla ---------- */
+	const needle = $('[data-needle]');
+	const dial = $('[data-dial]');
+	let bearing = 0;
+	function renderQibla() {
+		bearing = qibla(place.lat, place.lng);
+		const km = Math.round(distanceToKaaba(place.lat, place.lng));
+		$('[data-qibla-deg]').textContent = `${bearing.toFixed(1)}° da nord`;
+		$('[data-qibla-text]').textContent = `${place.name}: rivolgiti a ${bearing.toFixed(0)}° in senso orario dal nord. La Kaʿba dista circa ${km.toLocaleString('it-IT')} km.`;
+		needle.style.transform = `rotate(${bearing}deg)`;
+	}
+	const compassBtn = $<HTMLButtonElement>('[data-compass]');
+	const compassMsg = $('[data-compass-msg]');
+	if ('DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches) compassBtn.hidden = false;
+	compassBtn.addEventListener('click', async () => {
+		const DOE = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+		if (DOE.requestPermission && (await DOE.requestPermission().catch(() => 'denied')) !== 'granted') {
+			compassMsg.textContent = 'Permesso negato: usa i gradi indicati con una bussola.';
+			return;
+		}
+		const onTurn = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
+			const heading = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null);
+			if (heading == null) return;
+			dial.style.transform = `rotate(${-heading}deg)`;
+			const diff = Math.abs(((bearing - heading + 540) % 360) - 180);
+			compassMsg.textContent = diff < 5 ? '✅ Sei rivolto verso la Qibla.' : `Ruota il telefono: mancano ${diff.toFixed(0)}°.`;
+		};
+		addEventListener('deviceorientationabsolute', onTurn as EventListener);
+		addEventListener('deviceorientation', onTurn as EventListener);
+		compassMsg.textContent = 'Bussola attiva: tieni il telefono in piano.';
+	});
+
+	/* ---------- Calendario ---------- */
+	const noonUTC = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d, 12));
+	const gFmt = (d: Date) => d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+	const now = new Date();
+	const todayNoon = noonUTC(now.getFullYear(), now.getMonth() + 1, now.getDate());
+	$('[data-today-h]').textContent = formatHijri(todayNoon) || '—';
+	$('[data-today-g]').textContent = gFmt(todayNoon);
+
+	const EVENTS: [month: number, day: number, title: string, note: string][] = [
+		[9, 1, 'Inizio di Ramaḍān', 'Il mese del digiuno obbligatorio.'],
+		[10, 1, 'ʿĪd al-Fiṭr', 'Festa della rottura del digiuno.'],
+		[12, 1, 'Primi dieci giorni di Ḏū l-Ḥiǧǧa', 'Giorni in cui le buone opere sono amate da Allāh più che in altri.'],
+		[12, 9, 'Giorno di ʿArafa', 'Digiuno raccomandato per chi non compie il Ḥaǧǧ.'],
+		[12, 10, 'ʿĪd al-Aḍḥā', 'Festa del sacrificio.'],
+		[1, 10, 'ʿĀšūrāʾ', 'Digiuno raccomandato, insieme al giorno precedente.'],
+	];
+	const found = new Map<string, { date: Date; title: string; note: string }>();
+	let whiteDays: Date | undefined;
+	for (let i = 0; i < 400 && (found.size < EVENTS.length || !whiteDays); i++) {
+		const d = new Date(todayNoon.getTime() + i * 86400000);
+		const h = hijriParts(d);
+		if (!h) break;
+		const ev = EVENTS.find(([m, day]) => m === h.month && day === h.day);
+		if (ev && !found.has(ev[2])) found.set(ev[2], { date: d, title: ev[2], note: ev[3] });
+		if (!whiteDays && h.day === 13) whiteDays = d;
+	}
+	const evList = $('[data-events]');
+	const items = [...found.values()];
+	if (whiteDays) items.push({ date: whiteDays, title: 'Giorni bianchi (13, 14 e 15 del mese)', note: 'Tre giorni di digiuno raccomandato ogni mese.' });
+	items.sort((a, b) => a.date.getTime() - b.date.getTime());
+	evList.replaceChildren(
+		...items.map((e) => {
+			const li = document.createElement('li');
+			const days = Math.round((e.date.getTime() - todayNoon.getTime()) / 86400000);
+			li.innerHTML = '<span class="when"><strong></strong><span class="muted"></span></span><span class="what"><strong></strong><span class="muted"></span></span><span class="in"></span>';
+			const [w1, w2, t1, t2] = li.querySelectorAll('strong, .muted');
+			w1.textContent = formatHijri(e.date);
+			w2.textContent = gFmt(e.date);
+			t1.textContent = e.title;
+			t2.textContent = e.note;
+			li.querySelector('.in')!.textContent = days === 0 ? 'oggi' : days === 1 ? 'domani' : `tra ${days} giorni`;
+			return li;
+		}),
+	);
+	if (!items.length) evList.innerHTML = '<li class="muted">Il browser non supporta il calendario dell’Egira.</li>';
+
+	const convG = $<HTMLInputElement>('[data-conv-g]');
+	convG.value = isoLocal(now, deviceTz);
+	const convGOut = $('[data-conv-g-out]');
+	const showG = () => {
+		const [y, m, d] = convG.value.split('-').map(Number);
+		convGOut.textContent = y ? `= ${formatHijri(noonUTC(y, m, d))}` : '';
+	};
+	convG.addEventListener('input', showG);
+	showG();
+
+	const hd = $<HTMLInputElement>('[data-conv-hd]');
+	const hm = $<HTMLSelectElement>('[data-conv-hm]');
+	const hy = $<HTMLInputElement>('[data-conv-hy]');
+	const th = hijriParts(todayNoon);
+	if (th) {
+		hd.value = String(th.day);
+		hm.value = String(th.month);
+		hy.value = String(th.year);
+	}
+	const convHOut = $('[data-conv-h-out]');
+	const showH = () => {
+		const target = { d: Number(hd.value), m: Number(hm.value), y: Number(hy.value) };
+		if (!th || !target.d || !target.y) return (convHOut.textContent = '');
+		// Stima della distanza in giorni, poi ricerca del giorno esatto attorno alla stima.
+		const approx = ((target.y - th.year) * 354.367 + (target.m - th.month) * 29.53 + (target.d - th.day)) * 86400000;
+		const base = todayNoon.getTime() + approx;
+		for (let off = 0; off <= 40; off++) {
+			for (const sgn of [1, -1]) {
+				const d = new Date(base + sgn * off * 86400000);
+				const p = hijriParts(d);
+				if (p && p.day === target.d && p.month === target.m && p.year === target.y) {
+					convHOut.textContent = `= ${gFmt(d)}`;
+					return;
+				}
+			}
+		}
+		convHOut.textContent = `${target.d} ${HIJRI_MONTHS[target.m - 1]} ${target.y}: giorno non presente nel calendario.`;
+	};
+	[hd, hm, hy].forEach((el) => el.addEventListener('input', showH));
+	showH();
+
+	/* ---------- Zakāt ---------- */
+	const zForm = $<HTMLFormElement>('[data-zakat]');
+	const zOut = $('[data-zout]');
+	const eur = (n: number) => n.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
+	zForm.addEventListener('input', () => {
+		const f = new FormData(zForm);
+		const v = (k: string) => Math.max(0, Number(String(f.get(k) ?? '').replace(',', '.')) || 0);
+		const goldP = v('goldPrice');
+		const silverP = v('silverPrice');
+		const total = v('cash') + v('goods') + v('debtsIn') + v('gold') * goldP + v('silver') * silverP - v('debtsOut');
+		const nisabGold = 85 * goldP;
+		const nisabSilver = 595 * silverP;
+		const choice = String(f.get('nisab'));
+		const nisab =
+			choice === 'gold' ? nisabGold : choice === 'silver' ? nisabSilver : Math.min(...[nisabGold, nisabSilver].filter((x) => x > 0));
+		if (!Number.isFinite(nisab) || nisab <= 0) {
+			zOut.innerHTML = '<p class="muted">Inserisci il prezzo dell’oro e/o dell’argento per calcolare il niṣāb.</p>';
+			return;
+		}
+		const due = total >= nisab ? total * 0.025 : 0;
+		zOut.innerHTML = `
+			<dl>
+				<div><dt>Totale dei beni</dt><dd></dd></div>
+				<div><dt>Niṣāb</dt><dd></dd></div>
+				<div class="due"><dt>Zakāt dovuta</dt><dd></dd></div>
+			</dl><p class="muted small"></p>`;
+		const dd = zOut.querySelectorAll('dd');
+		dd[0].textContent = eur(Math.max(0, total));
+		dd[1].textContent = eur(nisab);
+		dd[2].textContent = eur(due);
+		zOut.querySelector('p')!.textContent =
+			total >= nisab
+				? 'Il totale raggiunge il niṣāb: la zakāt è dovuta se questi beni sono rimasti in tuo possesso per un anno lunare.'
+				: 'Il totale non raggiunge il niṣāb: non è dovuta la zakāt.';
+	});
+
+	/* ---------- Avvio ---------- */
+	function update() {
+		renderTimes();
+		renderQibla();
+		tick();
+	}
+	[dateIn, methodSel, asrSel].forEach((el) => el.addEventListener('change', update));
+	update();
+	setInterval(tick, 1000);
+</script>
+
+<style>
+	.jump-tiles {
+		margin-bottom: 1rem;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+	}
+	.tile-title {
+		margin: 0.2rem 0 0;
+		font-size: 1.2rem;
+	}
+	.tile-title a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.stretched::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.tile p {
+		margin: 0;
+		font-size: 0.92rem;
+	}
+	.tool-box {
+		scroll-margin-top: 6rem;
+		margin-top: 2.5rem;
+		padding: 1.4rem 1.5rem;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow);
+	}
+	.tool-box h2 {
+		margin-top: 0;
+	}
+	.small {
+		font-size: 0.85rem;
+	}
+	.controls,
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1rem;
+		align-items: end;
+	}
+	.grow {
+		flex: 1 1 16rem;
+	}
+	.field {
+		display: grid;
+		gap: 0.3rem;
+		border: 0;
+		padding: 0;
+		margin: 0;
+		min-width: 0;
+	}
+	.field > span:first-child,
+	.field-title,
+	legend {
+		font-weight: 700;
+		font-size: 0.92rem;
+	}
+	input,
+	select,
+	button {
+		font: inherit;
+	}
+	input,
+	select {
+		color: var(--text);
+		background: var(--bg);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		padding: 0.55rem 0.75rem;
+		max-width: 100%;
+	}
+	.field input,
+	.field select {
+		width: 100%;
+		text-overflow: ellipsis;
+	}
+	.controls > .field {
+		flex: 1 1 12rem;
+	}
+	input:focus,
+	select:focus {
+		outline: none;
+		border-color: var(--gold);
+		box-shadow: 0 0 0 3px rgb(192 138 62 / 0.2);
+	}
+
+	/* Orari */
+	.next {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+		margin: 1rem 0;
+		padding: 0.9rem 1.1rem;
+		border-radius: var(--radius);
+		background: linear-gradient(120deg, var(--maroon-900), var(--maroon-500));
+		color: var(--parchment);
+	}
+	.next strong {
+		font-size: 1.25rem;
+		color: var(--gold-light);
+	}
+	.countdown {
+		font-variant-numeric: tabular-nums;
+		margin-inline-start: auto;
+	}
+	.times {
+		list-style: none;
+		padding: 0;
+		margin: 1rem 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+		gap: 0.6rem;
+	}
+	.times :global(li) {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.7rem 0.9rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--bg);
+		transition:
+			transform 0.25s,
+			border-color 0.25s;
+	}
+	.times :global(li.aux) {
+		opacity: 0.85;
+		border-style: dashed;
+	}
+	.times :global(li.is-next) {
+		border-color: var(--gold);
+		box-shadow: 0 0 0 2px rgb(192 138 62 / 0.35);
+		transform: translateY(-2px);
+	}
+	.times :global(.pn) {
+		display: grid;
+		line-height: 1.25;
+	}
+	.times :global(.it) {
+		font-weight: 700;
+	}
+	.times :global(.ar) {
+		font-family: var(--font-amiri), serif;
+		color: var(--gold);
+		font-size: 1.05rem;
+	}
+	.times :global(time) {
+		font-size: 1.35rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--accent);
+	}
+
+	/* Qibla */
+	.qibla {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1.5rem 2rem;
+	}
+	.rose {
+		position: relative;
+		width: 13rem;
+		aspect-ratio: 1;
+		flex: none;
+		margin-inline: auto;
+		border-radius: 50%;
+		border: 2px solid var(--gold);
+		background:
+			repeating-conic-gradient(from 0deg, rgb(192 138 62 / 0.35) 0 1deg, transparent 1deg 30deg),
+			radial-gradient(circle, var(--bg) 60%, var(--surface) 61%);
+	}
+	.rose > span {
+		position: absolute;
+		font-weight: 700;
+		color: var(--gold);
+		font-size: 0.9rem;
+	}
+	.rose .n {
+		top: 0.3rem;
+		left: 50%;
+		translate: -50% 0;
+	}
+	.rose .s {
+		bottom: 0.3rem;
+		left: 50%;
+		translate: -50% 0;
+	}
+	.rose .e {
+		right: 0.5rem;
+		top: 50%;
+		translate: 0 -50%;
+	}
+	.rose .w {
+		left: 0.5rem;
+		top: 50%;
+		translate: 0 -50%;
+	}
+	.dial {
+		position: absolute;
+		inset: 0;
+		transition: transform 0.3s ease-out;
+	}
+	.needle {
+		position: absolute;
+		inset: 12%;
+		transition: transform 0.8s cubic-bezier(0.3, 1.4, 0.5, 1);
+	}
+	.needle::before {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 8%;
+		bottom: 50%;
+		width: 4px;
+		translate: -50% 0;
+		border-radius: 4px;
+		background: linear-gradient(var(--gold), var(--maroon-500));
+	}
+	.needle span {
+		position: absolute;
+		top: -6%;
+		left: 50%;
+		translate: -50% 0;
+		font-size: 1.5rem;
+	}
+	.qibla-info {
+		flex: 1 1 16rem;
+	}
+	.big {
+		font-size: 1.8rem;
+		margin: 0;
+		color: var(--accent);
+	}
+
+	/* Calendario */
+	.today-h {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+	}
+	.today-h strong {
+		font-size: 1.5rem;
+		color: var(--accent);
+	}
+	.events {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.6rem;
+	}
+	.events :global(li) {
+		display: grid;
+		grid-template-columns: minmax(10rem, 14rem) 1fr auto;
+		gap: 0.25rem 1rem;
+		align-items: center;
+		padding: 0.7rem 0.9rem;
+		border-inline-start: 3px solid var(--gold);
+		background: var(--bg);
+		border-radius: 0 var(--radius) var(--radius) 0;
+	}
+	.events :global(.when),
+	.events :global(.what) {
+		display: grid;
+		line-height: 1.35;
+	}
+	.events :global(.muted) {
+		font-size: 0.85rem;
+	}
+	.events :global(.in) {
+		font-size: 0.85rem;
+		padding: 0.15rem 0.6rem;
+		border-radius: 999px;
+		background: var(--gold);
+		color: var(--maroon-950);
+		white-space: nowrap;
+	}
+	.convert {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		gap: 1rem;
+	}
+	.conv-box {
+		display: grid;
+		gap: 0.4rem;
+		align-content: start;
+	}
+	.conv-box input[type='number'] {
+		width: 5.5rem;
+	}
+	.result {
+		margin: 0;
+		font-weight: 700;
+		color: var(--accent);
+		min-height: 1.6em;
+	}
+
+	/* Zakāt */
+	.zakat {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		gap: 1rem 1.5rem;
+	}
+	.zgroup {
+		display: grid;
+		gap: 0.7rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		padding: 0.9rem 1rem 1rem;
+		margin: 0;
+	}
+	.zout {
+		margin-top: 1rem;
+	}
+	.zout :global(dl) {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+		gap: 0.6rem;
+		margin: 0;
+	}
+	.zout :global(dl > div) {
+		padding: 0.7rem 0.9rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--bg);
+	}
+	.zout :global(dt) {
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+	.zout :global(dd) {
+		margin: 0;
+		font-size: 1.35rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.zout :global(.due) {
+		border-color: var(--gold);
+		background: linear-gradient(120deg, var(--maroon-900), var(--maroon-500));
+		color: var(--parchment);
+	}
+	.zout :global(.due dt) {
+		color: var(--gold-light);
+	}
+
+	@media (max-width: 640px) {
+		.jump-tiles {
+			grid-template-columns: 1fr 1fr;
+			gap: 0.6rem;
+		}
+		.jump-tiles .tile {
+			padding: 0.8rem 0.85rem;
+		}
+		.jump-tiles p {
+			display: none;
+		}
+		.tile-title {
+			font-size: 1rem;
+			line-height: 1.3;
+		}
+		.tool-box {
+			padding: 1.1rem 1rem;
+			margin-top: 1.75rem;
+		}
+		.controls > .field {
+			flex: 1 1 100%;
+		}
+		.events :global(li) {
+			grid-template-columns: 1fr auto;
+		}
+		.events :global(.what) {
+			grid-column: 1 / -1;
+			grid-row: 2;
+		}
+		.rose {
+			width: 11rem;
+		}
+	}
+</style>

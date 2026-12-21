@@ -113,5 +113,14 @@ Per ʿayn usa `ʿ` (U+02BF), per hamza `ʾ` (U+02BE).
 
 ## Dominio personalizzato
 
-Se in futuro usi un tuo dominio, in `public/admin/config.yml` cambia `public_folder` in `/media` e `site_url`;
-il workflow imposta automaticamente indirizzo e percorso base.
+Il sito è già pronto: indirizzo, percorso base, `robots.txt`, `security.txt` e la configurazione del
+pannello (`src/admin/config.yml`) vengono presi da GitHub Pages durante la build. Per passare, ad esempio, a `abuwaraqah.io`:
+
+1. Acquista il dominio presso un registrar (es. Cloudflare Registrar, Porkbun, Namecheap).
+2. Nei DNS del dominio crea quattro record `A` per `@` verso `185.199.108.153`, `185.199.109.153`,
+   `185.199.110.153`, `185.199.111.153` (e, se vuoi, i record `AAAA` indicati da GitHub), più un `CNAME`
+   per `www` verso `stevemaster478.github.io`.
+3. Su GitHub: **Settings → Pages → Custom domain** → `abuwaraqah.io` → **Save**; quando il controllo DNS
+   è verde, attiva **Enforce HTTPS**.
+4. Rilancia il deploy (**Actions → Deploy su GitHub Pages → Run workflow**). Il vecchio indirizzo
+   `stevemaster478.github.io/scriptorium/` reindirizzerà da solo al nuovo dominio.

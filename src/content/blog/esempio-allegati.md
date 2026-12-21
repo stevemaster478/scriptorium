@@ -23,4 +23,4 @@ Gli allegati elencati nel pannello compaiono in fondo all'articolo. Video (`.mp4
 
 Puoi anche inserire un'immagine direttamente nel testo:
 
-![Calligrafia](/scriptorium/media/calligrafia-abu-waraqah.jpg)
+![Calligrafia](/media/calligrafia-abu-waraqah.jpg)

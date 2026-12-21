@@ -4,9 +4,10 @@ import { url } from '../lib/url';
 import Icon from './Icon.astro';
 
 // Menu principale: poche voci; ogni sezione ha le sue pagine interne, mostrate
-// nella barra sotto l'intestazione (e annidate nel menu su schermi piccoli).
-type Link = { href: string; label: string; icon: string };
-type Section = Link & { children?: Link[] };
+// nella barra sotto l'intestazione. Sui telefoni le sezioni stanno in una barra
+// fissa in basso, come in un'app.
+type Link = { href: string; label: string; icon: Parameters<typeof Icon>[0]['name'] };
+type Section = Link & { short?: string; children?: Link[] };
 const sections: Section[] = [
 	{
 		href: '/blog/',
@@ -28,6 +29,7 @@ const sections: Section[] = [
 			{ href: '/risorse/', label: 'Risorse consigliate', icon: 'globe' },
 		],
 	},
+	{ href: '/strumenti/', label: 'Strumenti', icon: 'tool' },
 	{ href: '/domande/', label: 'Domande', icon: 'question' },
 	{ href: '/chi-sono/', label: 'Chi sono', icon: 'user' },
 ];
@@ -47,15 +49,8 @@ const active = sections.find(inSection);
 			<span class="brand-ar" lang="ar" dir="rtl">{AUTHOR_AR}</span>
 			<span class="brand-lat">{AUTHOR}</span>
 		</a>
-		<div class="tools">
-			<a class="tool" href={url('/blog/#cerca')} aria-label="Cerca negli articoli"><Icon name="search" size={20} /></a>
-			<button class="tool menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principale" aria-label="Apri il menu">
-				<Icon name="menu" size={22} class="i-open" />
-				<Icon name="close" size={22} class="i-close" />
-			</button>
-		</div>
-		<nav id="menu-principale" aria-label="Navigazione principale">
-			<ul class="main">
+		<nav class="main-nav" aria-label="Navigazione principale">
+			<ul>
 				{
 					sections.map((s) => (
 						<li>
@@ -63,25 +58,12 @@ const active = sections.find(inSection);
 								<Icon name={s.icon} size={17} />
 								<span>{s.label}</span>
 							</a>
-							{s.children && (
-								<ul class="nested">
-									{s.children.map((c) => (
-										<li>
-											<a href={url(c.href)} aria-current={on(c.href) ? 'page' : undefined}>
-												{c.label}
-											</a>
-										</li>
-									))}
-								</ul>
-							)}
 						</li>
 					))
 				}
-				<li class="search-li">
-					<a href={url('/blog/#cerca')} aria-label="Cerca negli articoli"><Icon name="search" size={17} /></a>
-				</li>
 			</ul>
 		</nav>
+		<a class="tool" href={url('/blog/#cerca')} aria-label="Cerca negli articoli"><Icon name="search" size={19} /></a>
 	</div>
 	{
 		active?.children && (
@@ -101,20 +83,16 @@ const active = sections.find(inSection);
 	}
 </header>
 
-<script>
-	// Menu a scomparsa sugli schermi piccoli.
-	const btn = document.querySelector<HTMLButtonElement>('.menu-toggle');
-	const header = document.querySelector('.site-header');
-	btn?.addEventListener('click', () => {
-		const open = btn.getAttribute('aria-expanded') !== 'true';
-		btn.setAttribute('aria-expanded', String(open));
-		btn.setAttribute('aria-label', open ? 'Chiudi il menu' : 'Apri il menu');
-		header?.classList.toggle('is-open', open);
-	});
-	document.addEventListener('keydown', (e) => {
-		if (e.key === 'Escape' && header?.classList.contains('is-open')) btn?.click();
-	});
-</script>
+<nav class="tabbar" aria-label="Sezioni">
+	{
+		sections.map((s) => (
+			<a href={url(s.href)} aria-current={inSection(s) ? 'page' : undefined}>
+				<Icon name={s.icon} size={21} />
+				<span>{s.label}</span>
+			</a>
+		))
+	}
+</nav>
 
 <style>
 	.site-header {
@@ -127,10 +105,8 @@ const active = sections.find(inSection);
 	}
 	.header-inner {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem 2rem;
+		gap: 0.75rem 1.5rem;
 		padding-block: 0.9rem;
 	}
 	.brand {
@@ -139,6 +115,8 @@ const active = sections.find(inSection);
 		color: inherit;
 		text-decoration: none;
 		line-height: 1.2;
+		margin-inline-end: auto;
+		min-width: 0;
 	}
 	.brand-ar {
 		font-family: var(--font-amiri), serif;
@@ -157,11 +135,14 @@ const active = sections.find(inSection);
 		font-family: var(--font-amiri), serif;
 		font-size: 1rem;
 		letter-spacing: 0.02em;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	ul {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1.1rem;
+		gap: 0.25rem 1.2rem;
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -187,21 +168,35 @@ const active = sections.find(inSection);
 		opacity: 1;
 		transform: translateY(-2px) rotate(-8deg);
 	}
-	.tools {
-		display: none;
-		gap: 0.25rem;
-		margin-inline-start: auto;
+	.main-nav a::after,
+	.subnav a::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		height: 2px;
+		background: var(--gold);
+		transform: scaleX(0);
+		transition: transform 0.25s ease;
+	}
+	nav a:hover,
+	nav a[aria-current='page'] {
+		color: var(--gold-light);
+	}
+	.main-nav a:hover::after,
+	.main-nav a[aria-current='page']::after,
+	.subnav a:hover::after,
+	.subnav a[aria-current='page']::after {
+		transform: scaleX(1);
 	}
 	.tool {
 		display: grid;
 		place-items: center;
+		flex: none;
 		width: 2.5rem;
 		height: 2.5rem;
 		border: 1px solid rgb(212 175 55 / 0.35);
 		border-radius: 50%;
-		background: transparent;
 		color: var(--gold-light);
-		cursor: pointer;
 		transition:
 			background 0.2s,
 			transform 0.2s;
@@ -210,24 +205,15 @@ const active = sections.find(inSection);
 		background: rgb(212 175 55 / 0.12);
 		transform: scale(1.06);
 	}
-	.menu-toggle :global(.i-close) {
-		display: none;
-	}
-	.is-open .menu-toggle :global(.i-close) {
-		display: block;
-	}
-	.is-open .menu-toggle :global(.i-open) {
-		display: none;
-	}
-	.nested {
-		display: none;
-	}
+
+	/* Pagine interne della sezione */
 	.subnav {
 		border-top: 1px solid rgb(212 175 55 / 0.25);
 		background: rgb(0 0 0 / 0.18);
 	}
 	.subnav ul {
-		display: flex;
+		flex-wrap: nowrap;
+		justify-content: safe center;
 		gap: 0.25rem 1.4rem;
 		overflow-x: auto;
 		scrollbar-width: none;
@@ -242,65 +228,79 @@ const active = sections.find(inSection);
 	.subnav a[aria-current='page'] {
 		opacity: 1;
 	}
-	@media (max-width: 760px) {
-		.tools {
-			display: flex;
-		}
-		#menu-principale {
-			display: grid;
-			grid-template-rows: 0fr;
-			flex-basis: 100%;
-			transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-		}
-		#menu-principale > ul {
-			overflow: hidden;
-			display: grid;
-			grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-			gap: 0.25rem 1rem;
-		}
-		.nested {
-			display: grid;
-			gap: 0;
-			padding-inline-start: 1.6rem;
-			margin-bottom: 0.4rem;
-		}
-		.nested a {
-			font-size: 0.9rem;
-			padding: 0.3rem 0;
-			opacity: 0.85;
-		}
-		.search-li {
+
+	/* Barra in basso (solo telefoni e tablet stretti) */
+	.tabbar {
+		display: none;
+	}
+	@media (max-width: 900px) {
+		.main-nav {
 			display: none;
 		}
-		.is-open #menu-principale {
-			grid-template-rows: 1fr;
+		.header-inner {
+			padding-block: 0.6rem;
 		}
-		.is-open #menu-principale > ul {
-			padding-block: 0.5rem 0.75rem;
+		.brand-ar {
+			font-size: 1.3rem;
 		}
-		nav a {
-			padding: 0.55rem 0;
+		.brand-lat {
+			font-size: 0.9rem;
 		}
-		.site-header:not(.is-open) nav li {
-			animation: none;
+		.subnav ul {
+			justify-content: flex-start;
+			gap: 0.4rem;
+			padding-block: 0.45rem;
+			mask-image: linear-gradient(90deg, #000 85%, transparent);
 		}
-	}
-	nav a::after {
-		content: '';
-		position: absolute;
-		inset: auto 0 0;
-		height: 2px;
-		background: var(--gold);
-		transform: scaleX(0);
-		transition: transform 0.25s ease;
-	}
-	nav a:hover,
-	nav a[aria-current='page'] {
-		color: var(--gold-light);
-	}
-	nav a:hover::after,
-	nav a[aria-current='page']::after {
-		transform: scaleX(1);
+		.subnav a {
+			padding: 0.35rem 0.8rem;
+			border: 1px solid rgb(212 175 55 / 0.3);
+			border-radius: 999px;
+			font-size: 0.88rem;
+		}
+		.subnav a[aria-current='page'] {
+			background: var(--gold);
+			border-color: var(--gold);
+			color: var(--maroon-950);
+		}
+		.subnav a::after {
+			display: none;
+		}
+		.tabbar {
+			view-transition-name: tabbar;
+			position: fixed;
+			inset: auto 0 0;
+			z-index: 40;
+			display: grid;
+			grid-template-columns: repeat(5, 1fr);
+			padding: 0.3rem 0.25rem calc(0.3rem + env(safe-area-inset-bottom));
+			background: rgb(42 7 11 / 0.94);
+			backdrop-filter: blur(10px);
+			border-top: 1px solid rgb(212 175 55 / 0.45);
+			box-shadow: 0 -6px 24px rgb(0 0 0 / 0.3);
+		}
+		.tabbar a {
+			flex-direction: column;
+			justify-content: center;
+			gap: 0.15rem;
+			min-height: 3.2rem;
+			padding: 0.2rem 0;
+			font-size: 0.7rem;
+			line-height: 1.1;
+			border-radius: 0.8rem;
+			color: rgb(247 241 230 / 0.78);
+			-webkit-tap-highlight-color: transparent;
+		}
+		.tabbar a[aria-current='page'] {
+			color: var(--gold-light);
+			background: rgb(212 175 55 / 0.12);
+		}
+		.tabbar a:active {
+			transform: scale(0.94);
+		}
+		:global(body) {
+			padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+		}
 	}
 
 	/* Scorrendo la pagina l'intestazione si compatta e prende un'ombra */
@@ -320,44 +320,34 @@ const active = sections.find(inSection);
 				animation-timeline: scroll(root);
 				animation-range: 0 160px;
 			}
-			.brand-ar {
-				animation-name: brand-shrink;
-				animation-timing-function: linear;
-				animation-fill-mode: both;
-				animation-timeline: scroll(root);
-				animation-range: 0 160px;
-			}
 		}
-		nav li {
+		.main-nav li,
+		.subnav li {
 			animation: nav-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 		}
-		nav li:nth-child(2) {
+		.main-nav li:nth-child(2),
+		.subnav li:nth-child(2) {
 			animation-delay: 0.05s;
 		}
-		nav li:nth-child(3) {
+		.main-nav li:nth-child(3),
+		.subnav li:nth-child(3) {
 			animation-delay: 0.1s;
 		}
-		nav li:nth-child(4) {
+		.main-nav li:nth-child(4),
+		.subnav li:nth-child(4) {
 			animation-delay: 0.15s;
 		}
-		nav li:nth-child(5) {
+		.main-nav li:nth-child(5) {
 			animation-delay: 0.2s;
 		}
-		nav li:nth-child(6) {
-			animation-delay: 0.25s;
-		}
-		nav li:nth-child(7) {
-			animation-delay: 0.3s;
-		}
-		nav li:nth-child(8) {
-			animation-delay: 0.35s;
+		.tabbar a[aria-current='page'] :global(.icon) {
+			animation: tab-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
 		}
 	}
 	@keyframes header-compact {
 		to {
 			background: rgb(42 7 11 / 0.92);
 			box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
-			backdrop-filter: blur(8px);
 		}
 	}
 	@keyframes header-pad {
@@ -365,15 +355,15 @@ const active = sections.find(inSection);
 			padding-block: 0.45rem;
 		}
 	}
-	@keyframes brand-shrink {
-		to {
-			font-size: 1.2rem;
-		}
-	}
 	@keyframes nav-in {
 		from {
 			opacity: 0;
 			transform: translateY(-8px);
+		}
+	}
+	@keyframes tab-pop {
+		40% {
+			transform: translateY(-4px) scale(1.15);
 		}
 	}
 </style>

@@ -1,5 +1,0 @@
-User-agent: *
-Disallow: /scriptorium/admin/
-Allow: /
-
-Sitemap: https://stevemaster478.github.io/scriptorium/sitemap-index.xml
