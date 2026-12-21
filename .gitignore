@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Obsidian: stato personale dell'editor (la configurazione condivisa resta nel repository)
+src/content/.obsidian/workspace*.json
+src/content/.obsidian/cache
+src/content/.trash/

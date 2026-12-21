@@ -1,0 +1,174 @@
+---
+import { render } from 'astro:content';
+import Attachment from '../../components/Attachment.astro';
+import Hadith from '../../components/Hadith.astro';
+import Icon from '../../components/Icon.astro';
+import Quran from '../../components/Quran.astro';
+import TopicChip from '../../components/TopicChip.astro';
+import { CATEGORIES } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatHijri } from '../../lib/hijri';
+import { backlinks, excerpt, getNotes, noteFolder, noteTitle, type Note } from '../../lib/notes';
+import { getPosts, slugifyTag, type Post } from '../../lib/posts';
+import { formatDate, url } from '../../lib/url';
+
+export async function getStaticPaths() {
+	const [notes, posts] = await Promise.all([getNotes(), getPosts()]);
+	return notes.map((note) => ({
+		params: { id: note.id },
+		props: { note, linkedNotes: backlinks(note, notes).filter((n) => n.id !== note.id), linkedPosts: backlinks(note, posts) },
+	}));
+}
+
+interface Props {
+	note: Note;
+	linkedNotes: Note[];
+	linkedPosts: Post[];
+}
+
+const { note, linkedNotes, linkedPosts } = Astro.props;
+const { Content, headings } = await render(note);
+const title = noteTitle(note);
+const { emoji, date, updated, category, tags, source, attachments, draft } = note.data;
+const description = note.data.description ?? excerpt(note.body, 160);
+const folder = noteFolder(note);
+const toc = headings.filter((h) => h.depth <= 3);
+---
+
+<BaseLayout title={title} description={description} type="article">
+	<article class="prose note">
+		<nav class="crumbs muted" aria-label="Percorso">
+			<a href={url('/appunti/')}><Icon name="notebook" size={15} /> Appunti</a>
+			{folder && <span aria-hidden="true">›</span>}
+			{folder && <span>{folder}</span>}
+		</nav>
+		<header>
+			{emoji && <p class="emoji big" aria-hidden="true">{emoji}</p>}
+			<h1>{title}</h1>
+			<p class="meta muted">
+				{category && <a class="badge" href={url(`/categorie/${category}/`)}>{CATEGORIES[category].label}</a>}
+				{date && <time datetime={date.toISOString()}>{formatDate(date)} · {formatHijri(date)}</time>}
+				{updated && <span>· aggiornato il {formatDate(updated)}</span>}
+				{draft && <span class="badge">Bozza – non pubblicata</span>}
+			</p>
+			{source && <p class="source muted">Fonte: {source}</p>}
+		</header>
+
+		{
+			toc.length >= 4 && (
+				<details class="toc">
+					<summary>Indice</summary>
+					<ol>
+						{toc.map((h) => (
+							<li class={`d${h.depth}`}>
+								<a href={`#${h.slug}`}>{h.text}</a>
+							</li>
+						))}
+					</ol>
+				</details>
+			)
+		}
+
+		<Content components={{ Attachment, Quran, Hadith }} />
+
+		{attachments.length > 0 && <section class="attachments">{attachments.map((a) => <Attachment {...a} />)}</section>}
+
+		{
+			tags.length > 0 && (
+				<p class="topics">
+					{tags.map((t) => (
+						<TopicChip slug={slugifyTag(t)} label={t} small />
+					))}
+				</p>
+			)
+		}
+
+		{
+			(linkedNotes.length > 0 || linkedPosts.length > 0) && (
+				<section class="backlinks" aria-labelledby="collegamenti">
+					<h2 id="collegamenti">
+						<Icon name="layers" size={18} /> Collegato da
+					</h2>
+					<ul>
+						{linkedPosts.map((p) => (
+							<li>
+								<a href={url(`/blog/${p.id}/`)}>{p.data.title}</a> <span class="muted">· articolo</span>
+							</li>
+						))}
+						{linkedNotes.map((n) => (
+							<li>
+								<a href={url(`/appunti/${n.id}/`)}>{noteTitle(n)}</a> <span class="muted">· appunto</span>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+	</article>
+</BaseLayout>
+
+<style>
+	.crumbs {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.9rem;
+		margin-bottom: 1.5rem;
+	}
+	.crumbs a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		text-decoration: none;
+	}
+	.big {
+		font-size: 3rem;
+		line-height: 1;
+		margin: 0 0 0.5rem;
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		align-items: center;
+		font-size: 0.9rem;
+	}
+	.source {
+		font-size: 0.9rem;
+		font-style: italic;
+	}
+	.toc {
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		padding: 0.6rem 1.1rem;
+		margin: 1.5rem 0;
+	}
+	.toc summary {
+		cursor: pointer;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.toc .d3 {
+		margin-inline-start: 1rem;
+	}
+	.topics {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 2.5rem;
+	}
+	.backlinks {
+		margin-top: 2.5rem;
+		padding: 1rem 1.25rem;
+		border: 1px dashed var(--border);
+		border-radius: var(--radius);
+	}
+	.backlinks h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin: 0 0 0.5rem;
+		font-size: 1.15rem;
+	}
+</style>

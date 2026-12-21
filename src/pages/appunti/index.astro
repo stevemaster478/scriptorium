@@ -1,0 +1,107 @@
+---
+import Icon from '../../components/Icon.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { CATEGORIES } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { excerpt, getNotes, noteFolder, noteTitle } from '../../lib/notes';
+import { formatDate, url } from '../../lib/url';
+
+const notes = await getNotes();
+const folders = [...new Set(notes.map(noteFolder).filter(Boolean))] as string[];
+---
+
+<BaseLayout title="Appunti" description="Appunti di studio presi durante lezioni e letture, pubblicati così come sono." wide>
+	<PageIntro
+		kicker="Quaderno"
+		icon="notebook"
+		ar="فوائد ومذكرات"
+		title="Appunti"
+		lead="Note brevi prese durante lezioni e letture: benefici, definizioni, riferimenti. Sono appunti personali di studio, non risposte o fatāwā: per le questioni di religione si torna sempre agli ʿulamāʾ."
+	/>
+
+	{
+		notes.length === 0 ? (
+			<div class="empty tile reveal">
+				<span class="emoji" aria-hidden="true">🗒️</span>
+				<h2>Ancora nessun appunto</h2>
+				<p class="muted">I primi appunti arriveranno presto, in šāʾ Allāh.</p>
+			</div>
+		) : (
+			<>
+				{folders.length > 0 && (
+					<p class="folders">
+						{folders.map((f) => (
+							<a class="btn" href={`#${encodeURIComponent(f)}`}>
+								<Icon name="folder" size={15} /> {f}
+							</a>
+						))}
+					</p>
+				)}
+				<ul class="tiles">
+					{notes.map((n) => {
+						const folder = noteFolder(n);
+						const date = n.data.updated ?? n.data.date;
+						return (
+							<li class="reveal" id={folder ? encodeURIComponent(folder) : undefined}>
+								<article class="tile note">
+									<p class="top muted">
+										<span class="emoji" aria-hidden="true">{n.data.emoji ?? '🗒️'}</span>
+										{folder && <span class="folder">{folder}</span>}
+										{n.data.category && <span class="badge">{CATEGORIES[n.data.category].label}</span>}
+									</p>
+									<h2>
+										<a class="stretched" href={url(`/appunti/${n.id}/`)}>
+											{noteTitle(n)}
+										</a>
+									</h2>
+									<p class="muted desc">{n.data.description ?? excerpt(n.body)}</p>
+									{date && (
+										<p class="date muted">
+											<Icon name="clock" size={14} />
+											<time datetime={date.toISOString()}>{formatDate(date)}</time>
+										</p>
+									)}
+								</article>
+							</li>
+						);
+					})}
+				</ul>
+			</>
+		)
+	}
+</BaseLayout>
+
+<style>
+	.folders {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 1.5rem;
+	}
+	.note .top {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0;
+		font-size: 0.85rem;
+	}
+	.folder {
+		letter-spacing: 0.03em;
+	}
+	.desc {
+		font-size: 0.95rem;
+		flex: 1;
+	}
+	.date {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.85rem;
+	}
+	.empty {
+		align-items: center;
+		text-align: center;
+		max-width: 30rem;
+		margin: 2rem auto;
+	}
+</style>

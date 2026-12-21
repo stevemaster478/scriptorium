@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+	title: string;
+	ar?: string;
+	kicker?: string;
+	icon?: Parameters<typeof Icon>[0]['name'];
+	lead?: string;
+}
+
+const { title, ar, kicker, icon, lead } = Astro.props;
+---
+
+<header class="page-intro">
+	{
+		kicker && (
+			<p class="kicker">
+				{icon && <Icon name={icon} size={18} />}
+				{kicker}
+			</p>
+		)
+	}
+	{ar && <p class="ar-title" lang="ar" dir="rtl">{ar}</p>}
+	<h1>{title}</h1>
+	{lead && <p class="lead">{lead}</p>}
+	<slot />
+</header>

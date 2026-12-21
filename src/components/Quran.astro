@@ -13,7 +13,11 @@ interface Props {
 	partial?: boolean;
 }
 
-const { ar, sura, ref, en, partial = false } = Astro.props;
+import { dinify } from '../lib/din';
+
+const { ar, sura, ref, partial = false } = Astro.props;
+// Le parole arabe della traduzione vengono rese secondo DIN 31635 (Allâh → Allāh…).
+const en = Astro.props.en && dinify(Astro.props.en);
 ---
 
 <figure class="quran">

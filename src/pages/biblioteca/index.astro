@@ -1,0 +1,170 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from '../../components/Icon.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { CATEGORIES, DRIVE_URL } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { KIND_LABEL, extension, fileSize, kindOf } from '../../lib/media';
+import { url } from '../../lib/url';
+
+const books = (await getCollection('biblioteca')).sort(
+	(a, b) => (b.data.date?.valueOf() ?? 0) - (a.data.date?.valueOf() ?? 0) || a.data.title.localeCompare(b.data.title, 'it'),
+);
+---
+
+<BaseLayout title="Biblioteca" description="Testi, trattati e appunti in PDF da leggere online o scaricare liberamente." wide>
+	<PageIntro
+		kicker="Da leggere e scaricare"
+		icon="books"
+		ar="المكتبة"
+		title="Biblioteca"
+		lead="Testi e trattati trasmessi in italiano, da leggere online o scaricare. Puoi condividerli liberamente per fini non commerciali, senza modificarli e citando autore e traduttore."
+	/>
+
+	{
+		DRIVE_URL && (
+			<a class="drive tile reveal" href={DRIVE_URL} target="_blank" rel="noopener noreferrer">
+				<span class="emoji" aria-hidden="true">📂</span>
+				<span>
+					<strong>Cartella condivisa su Google Drive</strong>
+					<span class="muted"> — altri testi e appunti, aggiornati di frequente. Si apre su drive.google.com.</span>
+				</span>
+				<Icon name="external" size={18} />
+			</a>
+		)
+	}
+
+	{
+		books.length === 0 ? (
+			<p class="muted">La biblioteca è in preparazione.</p>
+		) : (
+			<ul class="tiles shelf">
+				{books.map((b) => {
+					const href = url(b.data.file);
+					const kind = kindOf(b.data.file);
+					const size = fileSize(b.data.file);
+					return (
+						<li class="reveal">
+							<article class="tile book">
+								<div class="cover" aria-hidden="true">
+									<span class="emoji">{b.data.emoji ?? '📖'}</span>
+									<span class="ext">{extension(b.data.file).toUpperCase()}</span>
+								</div>
+								<p class="cat muted">{CATEGORIES[b.data.category].label}</p>
+								{b.data.titleAr && <p class="ar" lang="ar" dir="rtl">{b.data.titleAr}</p>}
+								<h2>{b.data.title}</h2>
+								{(b.data.author || b.data.translator) && (
+									<p class="by muted">
+										{b.data.author}
+										{b.data.translator && <> · trad. {b.data.translator}</>}
+									</p>
+								)}
+								<p class="desc">{b.data.description}</p>
+								<p class="actions">
+									<a class="btn" href={href} target="_blank" rel="noopener">
+										<Icon name="book" size={15} /> Leggi
+									</a>
+									<a class="btn" href={href} download>
+										<Icon name="download" size={15} /> Scarica
+									</a>
+									{b.data.post && (
+										<a class="btn" href={url(`/blog/${b.data.post}/`)}>
+											<Icon name="pen" size={15} /> Articolo
+										</a>
+									)}
+								</p>
+								<p class="muted size">{[KIND_LABEL[kind], size].filter(Boolean).join(' · ')}</p>
+							</article>
+						</li>
+					);
+				})}
+			</ul>
+		)
+	}
+</BaseLayout>
+
+<style>
+	.drive {
+		flex-direction: row;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: 2rem;
+		border-style: dashed;
+	}
+	.shelf {
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+	}
+	.cover {
+		position: relative;
+		display: grid;
+		place-items: center;
+		height: 7.5rem;
+		margin: -1.1rem -1.2rem 0.4rem;
+		border-radius: var(--radius) var(--radius) 0 0;
+		background:
+			repeating-linear-gradient(45deg, rgb(224 180 106 / 0.12) 0 1px, transparent 1px 14px),
+			linear-gradient(135deg, var(--maroon-700), var(--maroon-900));
+		overflow: hidden;
+	}
+	.cover .emoji {
+		font-size: 2.6rem;
+		filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.35));
+	}
+	.cover .ext {
+		position: absolute;
+		right: 0.75rem;
+		bottom: 0.5rem;
+		font-size: 0.75rem;
+		letter-spacing: 0.1em;
+		color: var(--gold-light);
+	}
+	.book {
+		transition:
+			transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+			box-shadow 0.3s,
+			border-color 0.2s;
+	}
+	.book:hover {
+		transform: translateY(-5px) rotate(-0.4deg);
+		border-color: var(--gold);
+		box-shadow: 0 16px 32px rgb(63 10 17 / 0.18);
+	}
+	.book:hover .cover .emoji {
+		animation: bob 1.2s ease-in-out infinite;
+	}
+	@keyframes bob {
+		50% {
+			transform: translateY(-5px) rotate(-4deg);
+		}
+	}
+	.cat {
+		font-size: 0.8rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.ar {
+		color: var(--gold);
+		font-size: 1.2rem;
+		line-height: 1.4;
+	}
+	.book h2 {
+		font-size: 1.25rem;
+	}
+	.by {
+		font-size: 0.9rem;
+		font-style: italic;
+	}
+	.desc {
+		flex: 1;
+		font-size: 0.95rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin-top: 0.4rem !important;
+	}
+	.size {
+		font-size: 0.8rem;
+	}
+</style>

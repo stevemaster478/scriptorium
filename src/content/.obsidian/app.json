@@ -1,0 +1,11 @@
+{
+  "attachmentFolderPath": "allegati",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "appunti",
+  "useMarkdownLinks": false,
+  "newLinkFormat": "shortest",
+  "alwaysUpdateLinks": true,
+  "showFrontmatter": true,
+  "propertiesInDocument": "visible",
+  "userIgnoreFilters": ["_modelli/", "risorse/", "biblioteca/"]
+}

@@ -1,5 +1,5 @@
 ---
-import { AUTHOR, CONTACT_EMAIL, LEGAL_UPDATED } from '../consts';
+import { AUTHOR, CONTACT_EMAIL, DRIVE_URL, LEGAL_UPDATED, QUESTIONS_ENDPOINT } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatDate, url } from '../lib/url';
 ---
@@ -12,7 +12,7 @@ import { formatDate, url } from '../lib/url';
 		<h2>In breve</h2>
 		<ul>
 			<li>Il sito <strong>non usa cookie</strong>, né analisi statistiche, pubblicità, pulsanti social o altri strumenti di tracciamento.</li>
-			<li>Non ci sono moduli, commenti o registrazioni: il sito non raccoglie dati che tu inserisci.</li>
+			<li>Non ci sono commenti, registrazioni o accessi. L'unico modulo è quello facoltativo per <a href={url('/domande/')}>inviare una domanda</a>, anonimo per impostazione predefinita (vedi <a href="#domande">più sotto</a>).</li>
 			<li>Caratteri tipografici, immagini, audio, video e documenti sono serviti dal sito stesso, senza connessioni a servizi di terzi.</li>
 			<li>L'unico trattamento è quello tecnico svolto dal fornitore di hosting (GitHub) per consegnare le pagine e proteggere il servizio.</li>
 		</ul>
@@ -51,10 +51,45 @@ import { formatDate, url } from '../lib/url';
 			Maggiori informazioni: <a href="https://docs.github.com/it/site-policy/privacy-policies/github-general-privacy-statement">Informativa sulla privacy di GitHub</a>.
 		</p>
 
+		<h2 id="domande">Domande inviate dal modulo</h2>
+		<p>
+			Se usi il modulo della pagina <a href={url('/domande/')}>Domande</a>, vengono trattati solo i dati che scegli di scrivere: il
+			<strong>testo della domanda</strong>, la <strong>disciplina</strong> (facoltativa) e, solo se lo scegli, una <strong>firma</strong>
+			(kunya, es. «Abū ʿAbd Allāh»). Non vengono chiesti nome, e-mail o altri recapiti, e non si usano cookie.
+		</p>
+		<ul>
+			<li><strong>Finalità:</strong> inoltrare la domanda a studenti di conoscenza (ṭullāb al-ʿilm) e, se ritenuta utile, pubblicarla su questo sito insieme alla risposta trasmessa.</li>
+			<li>
+				<strong>Base giuridica:</strong> il tuo consenso (art. 6, par. 1, lett. a GDPR). Poiché una domanda di religione può rivelare
+				convinzioni religiose, il consenso è esplicito (art. 9, par. 2, lett. a GDPR) e lo dai spuntando la casella prima dell'invio.
+				Puoi revocarlo in qualsiasi momento, senza conseguenze sul trattamento già avvenuto.
+			</li>
+			<li>
+				<strong>Come avviene l'invio:</strong> il modulo spedisce i dati a un piccolo servizio su <strong>Cloudflare Workers</strong>
+				(Cloudflare, Inc., USA, responsabile del trattamento), che li salva in un archivio <strong>privato</strong> su GitHub accessibile
+				solo al titolare. L'indirizzo IP è usato da Cloudflare solo per consegnare la richiesta e limitare gli invii automatici: non
+				viene registrato né conservato dal titolare. Entrambi i fornitori aderiscono all'<em>EU-U.S. Data Privacy Framework</em>.
+			</li>
+			<li><strong>Destinatari:</strong> agli studenti di conoscenza viene inoltrato solo il testo della domanda, senza firma.</li>
+			<li><strong>Pubblicazione:</strong> sul sito compaiono la domanda (eventualmente abbreviata o corretta nella forma), la data e la firma se l'hai indicata, altrimenti «Anonimo».</li>
+			<li><strong>Conservazione:</strong> le domande non pubblicate vengono cancellate entro 12 mesi dalla ricezione; quelle pubblicate restano online finché non chiedi di toglierle.</li>
+			<li>
+				<strong>Come esercitare i diritti:</strong> poiché la domanda è anonima, per ritrovarla scrivi al titolare indicando il testo
+				(o l'inizio) e la data approssimativa dell'invio.
+			</li>
+		</ul>
+		<p>
+			Ti chiediamo di <strong>non inserire nel testo dati che permettano di identificarti</strong> (nomi, luoghi, numeri, condizioni di
+			salute…) né dati di altre persone.
+			{!QUESTIONS_ENDPOINT && <span class="muted"> Al momento il modulo non è ancora attivo.</span>}
+		</p>
+
 		<h2>Link esterni e feed RSS</h2>
 		<p>
-			Gli articoli possono contenere link a siti esterni: aprendoli si applicano le informative di quei siti. Il feed RSS è un file statico
-			e non comporta trattamenti ulteriori.
+			Gli articoli e la pagina <a href={url('/risorse/')}>Risorse</a> contengono link a siti esterni, che si aprono in una nuova scheda
+			senza trasmettere l'indirizzo della pagina di provenienza: aprendoli si applicano le informative di quei siti.
+			{DRIVE_URL && <> La cartella pubblica della biblioteca è ospitata su Google Drive (Google Ireland Ltd.), che si apre solo se clicchi il relativo collegamento.</>}
+			Il feed RSS è un file statico e non comporta trattamenti ulteriori.
 		</p>
 
 		<h2>I tuoi diritti</h2>
@@ -69,7 +104,7 @@ import { formatDate, url } from '../lib/url';
 		</p>
 
 		<h2>Minori</h2>
-		<p>Il sito non raccoglie consapevolmente dati di alcun utente, minori inclusi.</p>
+		<p>Il modulo delle domande è destinato a persone che hanno compiuto 14 anni (art. 2-quinquies del Codice privacy). I minori di 14 anni possono chiedere a un genitore di scrivere per loro.</p>
 
 		<h2>Modifiche</h2>
 		<p>

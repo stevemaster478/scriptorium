@@ -18,6 +18,6 @@ I termini arabi sono traslitterati secondo la norma **DIN 31635**: ad esempio *�
 
 > … إِنَّمَا يَخْشَى ٱللَّهَ مِنْ عِبَادِهِ ٱلْعُلَمَـٰٓؤُا۟ …
 >
-> *“It is only those who have knowledge among His slaves that fear Allâh.”*
+> *“It is only those who have knowledge among His slaves that fear Allāh.”*
 >
 > Sūrat Fāṭir, 35:28 · trad. dei significati: al-Hilālī & Muḥsin Ḫān

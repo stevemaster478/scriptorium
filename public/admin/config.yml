@@ -38,6 +38,10 @@ collections:
       - { label: Titolo, name: title, widget: string }
       - { label: Titolo in arabo, name: titleAr, widget: string, required: false }
       - { label: Descrizione breve, name: description, widget: text, hint: 'Usata nelle anteprime e dai motori di ricerca.' }
+      - { label: Emoji, name: emoji, widget: string, required: false, hint: 'Come su Notion: un solo emoji (su Windows premi Win + . per sceglierlo).' }
+      - { label: Autore del testo, name: author, widget: string, required: false, hint: 'Lascia vuoto se sei tu.' }
+      - { label: Traduttore, name: translator, widget: string, required: false }
+      - { label: Fonte, name: source, widget: string, required: false }
       - { label: Data di pubblicazione, name: pubDate, widget: datetime, format: 'YYYY-MM-DD', time_format: false }
       - { label: Data di aggiornamento, name: updatedDate, widget: datetime, format: 'YYYY-MM-DD', time_format: false, required: false }
       - label: Categoria
@@ -68,3 +72,128 @@ collections:
           - { label: Titolo, name: title, widget: string, required: false }
           - { label: Descrizione, name: description, widget: text, required: false }
       - { label: Testo, name: body, widget: markdown }
+
+  - name: appunti
+    label: Appunti
+    label_singular: Appunto
+    folder: src/content/appunti
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    summary: '{{emoji}} {{title}}'
+    preview_path: 'appunti/{{slug}}/'
+    fields:
+      - { label: Titolo, name: title, widget: string, required: false, hint: 'Se vuoto si usa il nome del file.' }
+      - { label: Emoji, name: emoji, widget: string, required: false, hint: 'Come su Notion: un solo emoji (su Windows premi Win + . per sceglierlo).' }
+      - { label: Descrizione, name: description, widget: text, required: false }
+      - { label: Data, name: date, widget: datetime, format: 'YYYY-MM-DD', time_format: false, required: false }
+      - { label: Argomenti, name: tags, widget: list, required: false }
+      - { label: Fonte, name: source, widget: string, required: false }
+      - { label: Bozza, name: draft, widget: boolean, default: false }
+      - { label: Testo, name: body, widget: markdown, hint: 'Funziona la sintassi di Obsidian: [[collegamenti]], ![[allegati]], > [!note] callout, ==evidenziato==.' }
+
+  - name: biblioteca
+    label: Biblioteca
+    label_singular: Testo
+    folder: src/content/biblioteca
+    create: true
+    delete: true
+    extension: yml
+    format: yaml
+    slug: '{{slug}}'
+    summary: '{{emoji}} {{title}}'
+    fields:
+      - { label: Titolo, name: title, widget: string }
+      - { label: Titolo in arabo, name: titleAr, widget: string, required: false }
+      - { label: File, name: file, widget: file }
+      - { label: Emoji, name: emoji, widget: string, required: false, hint: 'Come su Notion: un solo emoji (su Windows premi Win + . per sceglierlo).' }
+      - { label: Autore, name: author, widget: string, required: false }
+      - { label: Traduttore, name: translator, widget: string, required: false }
+      - { label: Descrizione, name: description, widget: text, required: false }
+      - label: Categoria
+        name: category
+        widget: select
+        default: varie
+        options:
+          - { label: 'ʿAqīda', value: aqida }
+          - { label: 'Manhaǧ', value: manhag }
+          - { label: 'Tafsīr', value: tafsir }
+          - { label: 'Ḥadīṯ', value: hadith }
+          - { label: 'Fiqh', value: fiqh }
+          - { label: 'Sīra', value: sira }
+          - { label: 'Tārīḫ', value: tarih }
+          - { label: 'Luġa', value: luga }
+          - { label: 'Fawāʾid', value: fawaid }
+          - { label: 'Varie', value: varie }
+      - { label: Articolo collegato (slug), name: post, widget: string, required: false }
+      - { label: Data, name: date, widget: datetime, format: 'YYYY-MM-DD', time_format: false, required: false }
+
+  - name: risorse
+    label: Risorse
+    label_singular: Risorsa
+    folder: src/content/risorse
+    create: true
+    delete: true
+    extension: yml
+    format: yaml
+    slug: '{{slug}}'
+    summary: '{{emoji}} {{name}}'
+    fields:
+      - { label: Nome, name: name, widget: string }
+      - { label: Nome in arabo, name: nameAr, widget: string, required: false }
+      - { label: Indirizzo, name: url, widget: string, hint: 'https://…' }
+      - { label: Emoji, name: emoji, widget: string, required: false, hint: 'Come su Notion: un solo emoji (su Windows premi Win + . per sceglierlo).' }
+      - { label: Descrizione, name: description, widget: text }
+      - label: Tipo
+        name: kind
+        widget: select
+        default: siti
+        options:
+          - { label: "Siti degli ʿulamāʾ", value: siti }
+          - { label: "Fatāwā", value: fatawa }
+          - { label: "Biblioteche e testi", value: biblioteche }
+          - { label: "Ḥadīṯ", value: hadith }
+          - { label: "Qurʾān", value: quran }
+          - { label: "Strumenti", value: strumenti }
+          - { label: "Siti dei fratelli", value: fratelli }
+      - { label: Lingua, name: language, widget: string, required: false }
+      - { label: Ordine, name: order, widget: number, default: 100, value_type: int }
+
+  - name: domande
+    label: Domande e risposte
+    label_singular: Domanda
+    folder: src/content/domande
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    summary: '{{asked}} — {{question}}'
+    fields:
+      - { label: Domanda, name: question, widget: text }
+      - { label: Firma (DIN), name: signature, widget: string, required: false, hint: "Solo se chi chiede ha scelto di firmarsi. Vuoto = Anonimo." }
+      - { label: Firma (arabo), name: signatureAr, widget: string, required: false }
+      - { label: Scrittura della firma, name: signatureScript, widget: select, options: [din, ar], default: din }
+      - label: Categoria
+        name: category
+        widget: select
+        default: varie
+        options:
+          - { label: 'ʿAqīda', value: aqida }
+          - { label: 'Manhaǧ', value: manhag }
+          - { label: 'Tafsīr', value: tafsir }
+          - { label: 'Ḥadīṯ', value: hadith }
+          - { label: 'Fiqh', value: fiqh }
+          - { label: 'Sīra', value: sira }
+          - { label: 'Tārīḫ', value: tarih }
+          - { label: 'Luġa', value: luga }
+          - { label: 'Fawāʾid', value: fawaid }
+          - { label: 'Varie', value: varie }
+      - { label: Data della domanda, name: asked, widget: datetime, format: 'YYYY-MM-DD', time_format: false }
+      - { label: Data della risposta, name: answered, widget: datetime, format: 'YYYY-MM-DD', time_format: false, required: false }
+      - { label: Ha risposto, name: answeredBy, widget: string, required: false }
+      - { label: Fonte della risposta, name: source, widget: string, required: false }
+      - { label: Bozza, name: draft, widget: boolean, default: false }
+      - { label: Risposta trasmessa, name: body, widget: markdown }

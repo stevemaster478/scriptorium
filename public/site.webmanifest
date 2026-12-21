@@ -1,0 +1,16 @@
+{
+	"name": "Abū Waraqah Nawfal al-Maġribī",
+	"short_name": "Abū Waraqah",
+	"description": "Articoli e benefici sul Qurʾān e sulla Sunna secondo la comprensione dei pii predecessori.",
+	"lang": "it",
+	"start_url": "./",
+	"scope": "./",
+	"display": "standalone",
+	"background_color": "#f7f1e6",
+	"theme_color": "#5b0f19",
+	"icons": [
+		{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+		{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	]
+}

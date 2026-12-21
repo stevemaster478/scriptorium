@@ -388,3 +388,279 @@ html {
 		transform: translateY(10px);
 	}
 }
+
+/* ---- Sintassi di Obsidian ---- */
+
+mark {
+	background: linear-gradient(transparent 35%, rgb(224 180 106 / 0.55) 35%);
+	color: inherit;
+	padding: 0 0.1em;
+}
+.wikilink {
+	text-decoration-style: dotted;
+	text-underline-offset: 0.2em;
+}
+.wikilink.is-missing {
+	color: var(--muted);
+	border-bottom: 1px dashed var(--border);
+	cursor: help;
+}
+.note-embed {
+	display: inline-block;
+	padding: 0.35rem 0.8rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	text-decoration: none;
+}
+
+/* Riquadri (callout): > [!nota] Titolo */
+.callout {
+	--c: var(--maroon-500);
+	margin: 1.5rem 0;
+	border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+	border-inline-start: 4px solid var(--c);
+	border-radius: var(--radius);
+	background: color-mix(in srgb, var(--c) 7%, var(--surface));
+	overflow: hidden;
+}
+.callout-tip {
+	--c: #4d7a3a;
+}
+.callout-warn {
+	--c: #b07a1f;
+}
+.callout-danger {
+	--c: #a3242f;
+}
+.callout-quote {
+	--c: var(--muted);
+}
+.callout-sacred {
+	--c: var(--gold);
+}
+@media (prefers-color-scheme: dark) {
+	.callout-info {
+		--c: var(--gold-light);
+	}
+	.callout-tip {
+		--c: #9cc67f;
+	}
+}
+.callout-title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.6rem 1rem;
+	font-weight: 700;
+	color: var(--c);
+	list-style: none;
+}
+summary.callout-title {
+	cursor: pointer;
+}
+summary.callout-title::-webkit-details-marker {
+	display: none;
+}
+summary.callout-title::after {
+	content: '›';
+	margin-inline-start: auto;
+	font-size: 1.3em;
+	line-height: 1;
+	transition: transform 0.25s ease;
+}
+details[open] > summary.callout-title::after {
+	transform: rotate(90deg);
+}
+.callout-icon {
+	width: 1.05em;
+	height: 1.05em;
+	flex: none;
+	background: currentColor;
+	-webkit-mask: var(--icon) center / contain no-repeat;
+	mask: var(--icon) center / contain no-repeat;
+	--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E");
+}
+.callout-warn .callout-icon,
+.callout-danger .callout-icon {
+	--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20z'/%3E%3Cpath d='M12 10v4M12 17h.01'/%3E%3C/svg%3E");
+}
+.callout-tip .callout-icon {
+	--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4'/%3E%3Cpath d='M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z'/%3E%3C/svg%3E");
+}
+.callout-quote .callout-icon {
+	--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M4 11c0-4 2-6 5-7l1 2c-2 1-3 2-3 4h3v7H4zm10 0c0-4 2-6 5-7l1 2c-2 1-3 2-3 4h3v7h-6z'/%3E%3C/svg%3E");
+}
+.callout-sacred .callout-icon {
+	--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l2.8 2.8h4v4l2.7 2.7-2.7 2.7v4h-4L12 21.5l-2.8-2.8h-4v-4L2.5 12l2.7-2.7v-4h4z'/%3E%3C/svg%3E");
+}
+.callout-content {
+	padding: 0 1rem 0.25rem;
+}
+.callout-content > :first-child {
+	margin-top: 0;
+}
+
+/* File incorporati con ![[…]] */
+.embed {
+	margin: 1.5rem 0;
+}
+.embed audio,
+.embed video {
+	width: 100%;
+	border-radius: var(--radius);
+}
+.embed iframe {
+	width: 100%;
+	height: min(80vh, 42rem);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+.embed figcaption {
+	font-size: 0.9rem;
+	margin-top: 0.35rem;
+	color: var(--muted);
+}
+
+/* ---- Intestazione delle pagine di sezione ---- */
+.page-intro {
+	position: relative;
+	margin-bottom: 2rem;
+}
+.page-intro .kicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin: 0 0 0.35rem;
+	color: var(--gold);
+	font-size: 0.85rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.page-intro h1 {
+	margin: 0;
+}
+.page-intro .ar-title {
+	color: var(--gold);
+	margin: 0;
+	font-size: 1.6rem;
+}
+.page-intro .lead {
+	max-width: 44rem;
+	font-size: 1.1rem;
+	color: var(--muted);
+	margin: 0.6rem 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.page-intro > * {
+		animation: title-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+	.page-intro > :nth-child(2) {
+		animation-delay: 0.06s;
+	}
+	.page-intro > :nth-child(3) {
+		animation-delay: 0.12s;
+	}
+	.page-intro > :nth-child(4) {
+		animation-delay: 0.18s;
+	}
+	.page-intro .kicker .icon {
+		animation: icon-pop 0.8s 0.2s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+	}
+}
+@keyframes icon-pop {
+	from {
+		transform: scale(0) rotate(-40deg);
+	}
+}
+
+/* Elementi che compaiono scorrendo la pagina */
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.reveal {
+			animation-name: reveal;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 65%;
+		}
+	}
+}
+@keyframes reveal {
+	from {
+		opacity: 0;
+		transform: translateY(24px) scale(0.98);
+	}
+}
+
+/* Griglia di schede generica */
+.tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+	gap: 1.25rem;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+.tile {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	height: 100%;
+	padding: 1.1rem 1.2rem;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	color: inherit;
+	text-decoration: none;
+	transition:
+		transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+		box-shadow 0.3s,
+		border-color 0.2s;
+}
+a.tile:hover,
+.tile:has(a.stretched:hover) {
+	transform: translateY(-4px);
+	border-color: var(--gold);
+	box-shadow: 0 14px 30px rgb(63 10 17 / 0.16);
+}
+.tile .emoji {
+	font-size: 1.7rem;
+	line-height: 1;
+	transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+a.tile:hover .emoji,
+.tile:has(a.stretched:hover) .emoji {
+	transform: scale(1.18) rotate(-6deg);
+}
+.tile h2,
+.tile h3 {
+	margin: 0;
+	font-size: 1.25rem;
+}
+.tile p {
+	margin: 0;
+}
+.stretched::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+.emoji {
+	font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+/* Citazioni arabe in linea (detti profetici brevi, passi coranici nel testo) */
+.ar-inline {
+	font-family: var(--font-amiri), serif;
+	font-size: 1.18em;
+	line-height: 1.6;
+	color: var(--accent, inherit);
+	unicode-bidi: isolate;
+}
+.align-left { text-align: left; }
+.align-center { text-align: center; }
+.align-right { text-align: right; }

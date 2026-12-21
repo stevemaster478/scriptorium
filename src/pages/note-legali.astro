@@ -1,5 +1,5 @@
 ---
-import { AUTHOR, LEGAL_UPDATED } from '../consts';
+import { AUTHOR, CONTACT_EMAIL, LEGAL_UPDATED } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatDate, url } from '../lib/url';
 ---
@@ -15,24 +15,44 @@ import { formatDate, url } from '../lib/url';
 			periodicità e non rientra pertanto nella legge 7 marzo 2001, n. 62.
 		</p>
 
+		<h2>Natura dei contenuti</h2>
+		<p>
+			Il gestore <strong>non è un dāʿī né uno studente di conoscenza (ṭālib al-ʿilm) qualificato</strong>, ma una persona interessata alla
+			daʿwa salafiyya che desidera contribuire restando nei propri limiti, anche intellettuali. Per questo il sito
+			<strong>non presenta opinioni personali</strong>: <strong>trasmette</strong> testi, traduzioni e benefici già pubblicati da altri,
+			indicandone, per quanto possibile, l'autore, il traduttore e la fonte. Ogni errore di trascrizione o di impaginazione è del gestore
+			e verrà corretto appena segnalato.
+		</p>
+		<p>
+			Gli «Appunti» sono note personali di studio prese durante lezioni e letture; le «Domande» non ricevono risposta dal gestore, ma
+			vengono inoltrate a studenti di conoscenza e le risposte sono riportate con la loro fonte. Nulla di quanto pubblicato è una fatwā del
+			gestore.
+		</p>
+
 		<h2>Diritti d'autore</h2>
 		<p>
-			Testi, traduzioni, calligrafie e file pubblicati sono di proprietà dell'autore, salvo diversa indicazione. È consentita la condivisione
-			a scopo di studio e daʿwa, non commerciale, citando la fonte e senza alterarne il contenuto. I passi coranici e i detti profetici sono
-			riportati nel testo arabo; quando è presente una traduzione dei significati, è quella inglese di Muḥammad Taqī al-Dīn al-Hilālī
-			e Muḥammad Muḥsin Ḫān.
+			I testi trasmessi appartengono ai rispettivi <strong>autori e traduttori</strong>, citati in ogni articolo. La struttura del sito, la
+			grafica e la calligrafia sono del gestore. È consentita la condivisione a scopo di studio e daʿwa, non commerciale, citando la fonte
+			e senza alterarne il contenuto. I passi coranici e i detti profetici sono riportati nel testo arabo; quando è presente una traduzione
+			dei significati, è quella inglese di Muḥammad Taqī al-Dīn al-Hilālī e Muḥammad Muḥsin Ḫān, con le parole arabe adeguate alla
+			trascrizione DIN 31635.
+		</p>
+		<p>
+			Se sei titolare dei diritti di un testo e non desideri che sia pubblicato qui, scrivi a
+			{CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : 'il gestore'}: verrà rimosso senza discussione.
 		</p>
 
 		<h2>Responsabilità</h2>
 		<p>
 			I contenuti hanno finalità di studio e divulgazione. Per questioni personali di natura giuridico-religiosa (fatāwā) rivolgiti a
-			sapienti qualificati. Il gestore non è responsabile dei contenuti dei siti esterni a cui rimandano eventuali link.
+			sapienti qualificati. Il gestore non è responsabile dei contenuti dei siti esterni a cui rimandano i link, compresi quelli della
+			pagina Risorse, che sono indicati come riferimento e possono cambiare nel tempo.
 		</p>
 
 		<h2>Sicurezza</h2>
 		<p>
 			Il sito è statico (nessun database né area utenti), servito esclusivamente via HTTPS, con una Content Security Policy restrittiva
-			e senza script di terze parti. Per segnalare una vulnerabilità usa le
+			e senza script di terze parti. Il modulo delle domande può comunicare solo con il proprio servizio di raccolta. Per segnalare una vulnerabilità usa le
 			<a href="https://github.com/stevemaster478/scriptorium/security/advisories/new">segnalazioni private di sicurezza su GitHub</a>
 			(vedi anche <a href={url('/.well-known/security.txt')}>security.txt</a>).
 		</p>

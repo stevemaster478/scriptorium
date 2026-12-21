@@ -1,21 +1,48 @@
 ---
 import Hadith from '../components/Hadith.astro';
-import { AUTHOR, AUTHOR_AR } from '../consts';
+import Icon from '../components/Icon.astro';
+import { AUTHOR, AUTHOR_AR, PURISTI_URL } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
 ---
 
 <BaseLayout title="Chi sono" description={`Chi è ${AUTHOR} e cosa troverai in questo blog.`}>
 	<article class="prose">
 		<p class="ar" lang="ar" dir="rtl">{AUTHOR_AR}</p>
 		<h1>Chi sono</h1>
+		<p class="salam">As-salām ʿalaykum wa-raḥmatu LlāHi wa-barakātuH.</p>
 		<p>
-			As-salām ʿalaykum wa-raḥmatu LlāHi wa-barakātuH. Sono {AUTHOR}. In questo spazio condivido ciò che apprendo dai libri dei
-			sapienti e dalle lezioni, attenendomi al Qurʾān e alla Sunna secondo la comprensione dei Compagni e di coloro che li hanno seguiti
-			nel bene.
+			Sono {AUTHOR}. <strong>Non sono un dāʿī né uno studente di conoscenza qualificato</strong>: sono una persona interessata alla
+			daʿwa salafiyya che vuole contribuire, restando nei propri limiti, anche intellettuali.
+		</p>
+		<p>
+			Per questo in questo sito <strong>non troverai opinioni mie</strong>: trasmetto ciò che è già stato detto e scritto dagli ʿulamāʾ
+			e dagli studenti di conoscenza, attenendomi al Qurʾān e alla Sunna secondo la comprensione dei Compagni e di coloro che li hanno
+			seguiti nel bene. Di ogni testo indico l'autore, il traduttore e la fonte. Ciò che è giusto viene da Allāh; gli errori sono miei.
+		</p>
+
+		<h2>Cosa trovi qui</h2>
+		<ul class="what">
+			<li><a href={url('/blog/')}><Icon name="pen" size={17} /> Articoli</a> — testi e trattati trasmessi, con le fonti.</li>
+			<li><a href={url('/appunti/')}><Icon name="notebook" size={17} /> Appunti</a> — note di studio prese durante lezioni e letture.</li>
+			<li><a href={url('/domande/')}><Icon name="question" size={17} /> Domande</a> — le tue domande, inoltrate a studenti di conoscenza.</li>
+			<li><a href={url('/biblioteca/')}><Icon name="books" size={17} /> Biblioteca</a> — i testi in PDF da leggere e scaricare.</li>
+			<li><a href={url('/risorse/')}><Icon name="globe" size={17} /> Risorse</a> — siti degli ʿulamāʾ e strumenti utili.</li>
+		</ul>
+
+		<h2>Puristi Sunniti</h2>
+		<p>
+			Faccio parte dei <strong>Puristi Sunniti</strong>, progetto nato il 1° dicembre 2024 per trasmettere in italiano il sapere dei
+			pii predecessori con fedeltà alle fonti.
+			{PURISTI_URL ? (
+				<a href={PURISTI_URL} target="_blank" rel="noopener noreferrer">Visita il sito dei Puristi Sunniti <Icon name="external" size={14} /></a>
+			) : (
+				<span class="muted">Il sito del progetto è in preparazione.</span>
+			)}
 		</p>
 		<Hadith
 			ar="مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ"
-			en="If Allah wants to do good to a person, He makes him comprehend the religion."
+			en="If Allāh wants to do good to a person, He makes him comprehend the religion."
 			source="Ṣaḥīḥ al-Buḫārī, n. 71"
 		/>
 	</article>
@@ -26,5 +53,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 		color: var(--gold);
 		margin: 0;
 		font-size: 1.8rem;
+	}
+	.salam {
+		font-family: var(--font-amiri), serif;
+		font-size: 1.3rem;
+		color: var(--accent);
+	}
+	.what {
+		list-style: none;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	.what a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-weight: 700;
 	}
 </style>

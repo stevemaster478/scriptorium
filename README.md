@@ -58,6 +58,25 @@ I file vanno in `public/media/`. Nei file `.mdx` puoi usare questi componenti ne
 
 I passi coranici e i detti profetici non si traducono in italiano: solo testo arabo ed eventualmente la traduzione inglese dei significati di al-Hilālī e Muḥsin Ḫān.
 
+## Scrivere con Obsidian (gratis, senza abbonamento)
+
+La cartella `src/content` è già un *vault* di Obsidian: ciò che scrivi lì compare sul sito al push successivo.
+
+1. Installa [Obsidian](https://obsidian.md) e scegli **Apri cartella come vault** → `src/content`.
+2. In **Impostazioni → Plugin della comunità** installa e attiva **Git** (Vinzent03). Con «Commit and sync» pubblichi; il sito si aggiorna da solo in un paio di minuti.
+3. Le note nuove vanno in `appunti/`, gli allegati trascinati in `allegati/`. Con **Modelli** (`_modelli/`) inserisci le proprietà di Articolo, Appunto o Domanda.
+
+Funziona la sintassi di Obsidian: `[[collegamenti]]`, `[[nota|testo]]`, `![[file.pdf]]` / `![[foto.jpg|300]]`, callout `> [!note]` (anche `[!quran]`, `[!hadith]`, `[!fawaid]`, `[!dua]`), `==evidenziato==`, `%%commenti nascosti%%`. Le note che citano un'altra nota compaiono sotto «Collegato da».
+
+Gli articoli `.mdx` (quelli con i componenti `<Quran>` e `<Hadith>`) si modificano in Obsidian o in un editor di testo: il pannello `/admin/` mostra solo i file `.md`.
+
+## Da completare (in `src/consts.ts`)
+
+- `PURISTI_URL` — indirizzo del sito dei Puristi Sunniti (finché è vuoto compare «Sito in preparazione»).
+- `DRIVE_URL` — cartella Google Drive pubblica (compare in Biblioteca).
+- `SOCIAL` — i tuoi profili social.
+- `QUESTIONS_ENDPOINT` — indirizzo del Worker delle domande: istruzioni in `worker/README.md`. Finché è vuoto il modulo resta disattivato.
+
 ## Allegati supportati
 
 | Tipo | Estensioni | Visualizzazione |

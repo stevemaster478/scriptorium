@@ -1,8 +1,14 @@
 // @ts-check
 
 import mdx from '@astrojs/mdx';
+import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
+import { QUESTIONS_ENDPOINT } from './src/consts.ts';
+import { obsidianAttachments, rehypeBase, remarkObsidian } from './src/lib/obsidian.mjs';
+
+// Il modulo delle domande può contattare solo il proprio servizio (vedi worker/).
+const CONNECT = ['\'self\'', QUESTIONS_ENDPOINT && new URL(QUESTIONS_ENDPOINT).origin].filter(Boolean).join(' ');
 
 // Indirizzo pubblico del sito. Su GitHub Pages (repository di progetto) è
 // https://<utente>.github.io/<repository>. Il workflow di deploy li imposta
@@ -26,6 +32,7 @@ export default defineConfig({
 	},
 	integrations: [
 		mdx(),
+		obsidianAttachments(),
 		sitemap({
 			filter: (page) => !page.includes('/admin'),
 		}),
@@ -33,6 +40,12 @@ export default defineConfig({
 	markdown: {
 		// Shiki usa stili inline, incompatibili con la CSP: si usa Prism.
 		syntaxHighlight: 'prism',
+		// Sintassi di Obsidian ([[link]], ![[allegati]], callout, ==evidenziato==)
+		// e percorso base aggiunto agli indirizzi interni.
+		processor: unified({
+			remarkPlugins: [[remarkObsidian, { base: BASE }]],
+			rehypePlugins: [[rehypeBase, { base: BASE }]],
+		}),
 	},
 	// I font vengono scaricati in fase di build e serviti dal sito stesso:
 	// nessuna connessione a Google Fonts o ad altri terzi (GDPR).
@@ -66,6 +79,7 @@ export default defineConfig({
 				"media-src 'self'",
 				"font-src 'self'",
 				"frame-src 'self'",
+				`connect-src ${CONNECT}`,
 				"object-src 'none'",
 				"base-uri 'self'",
 				"form-action 'none'",

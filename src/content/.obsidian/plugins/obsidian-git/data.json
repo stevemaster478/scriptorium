@@ -1,0 +1,10 @@
+{
+  "commitMessage": "Appunti: {{date}}",
+  "autoCommitMessage": "Appunti: {{date}}",
+  "autoSaveInterval": 0,
+  "autoPullOnBoot": true,
+  "disablePush": false,
+  "pullBeforePush": true,
+  "syncMethod": "rebase",
+  "showStatusBar": true
+}

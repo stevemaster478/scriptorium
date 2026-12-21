@@ -1,0 +1,110 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from '../../components/Icon.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { RESOURCE_KINDS } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { url } from '../../lib/url';
+
+type Kind = keyof typeof RESOURCE_KINDS;
+const all = (await getCollection('risorse')).sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'it'));
+const groups = (Object.keys(RESOURCE_KINDS) as Kind[])
+	.map((k) => ({ k, items: all.filter((r) => r.data.kind === k) }))
+	.filter((g) => g.items.length);
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+---
+
+<BaseLayout title="Risorse consigliate" description="Siti degli ʿulamāʾ, raccolte di fatāwā, biblioteche e strumenti utili per lo studio." wide>
+	<PageIntro
+		kicker="Da consultare"
+		icon="globe"
+		ar="مواقع ومراجع"
+		title="Risorse consigliate"
+		lead="Siti ufficiali degli ʿulamāʾ, raccolte di fatāwā, biblioteche digitali e strumenti utili per lo studio. I link si aprono in una nuova scheda: sono siti esterni, con le loro regole sulla privacy."
+	/>
+
+	{
+		groups.length > 1 && (
+			<nav class="jump" aria-label="Sezioni">
+				{groups.map((g) => (
+					<a class="btn" href={`#${g.k}`}>
+						<Icon name={RESOURCE_KINDS[g.k].icon} size={15} /> {RESOURCE_KINDS[g.k].label}
+					</a>
+				))}
+			</nav>
+		)
+	}
+
+	{
+		groups.map((g) => (
+			<section aria-labelledby={g.k} class="group">
+				<h2 id={g.k} class="orn">
+					<Icon name={RESOURCE_KINDS[g.k].icon} size={22} /> {RESOURCE_KINDS[g.k].label}
+				</h2>
+				<ul class="tiles">
+					{g.items.map((r) => (
+						<li class="reveal">
+							<a class="tile res" href={r.data.url} target="_blank" rel="noopener noreferrer">
+								<span class="head">
+									<span class="emoji" aria-hidden="true">{r.data.emoji ?? '🔗'}</span>
+									<Icon name="external" size={15} class="ext" />
+								</span>
+								{r.data.nameAr && <span class="ar" lang="ar" dir="rtl">{r.data.nameAr}</span>}
+								<h3>{r.data.name}</h3>
+								<p class="muted">{r.data.description}</p>
+								<span class="host muted">
+									{host(r.data.url)}
+									{r.data.language && <> · {r.data.language}</>}
+								</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
+	<p class="muted note">Conosci un sito affidabile che manca? Segnalalo dalla pagina <a href={url('/domande/')}>Domande</a>.</p>
+</BaseLayout>
+
+<style>
+	.jump {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 1rem;
+	}
+	.group h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.res .head {
+		display: flex;
+		justify-content: space-between;
+		align-items: start;
+	}
+	.res :global(.ext) {
+		color: var(--muted);
+		transition: transform 0.3s ease;
+	}
+	.res:hover :global(.ext) {
+		transform: translate(3px, -3px);
+		color: var(--gold);
+	}
+	.res .ar {
+		color: var(--gold);
+		font-size: 1.25rem;
+		line-height: 1.4;
+	}
+	.res p {
+		flex: 1;
+		font-size: 0.95rem;
+	}
+	.host {
+		font-size: 0.8rem;
+		letter-spacing: 0.02em;
+	}
+	.note {
+		margin-top: 2.5rem;
+	}
+</style>

@@ -1,0 +1,504 @@
+---
+import { getCollection, render } from 'astro:content';
+import Hadith from '../../components/Hadith.astro';
+import Icon from '../../components/Icon.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Quran from '../../components/Quran.astro';
+import { CATEGORIES, QUESTIONS_ENDPOINT, type CategoryKey } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { NAMES, NISBAS } from '../../lib/kunya';
+import { formatDate, url } from '../../lib/url';
+
+const entries = (await getCollection('domande', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+	(a, b) => (b.data.answered ?? b.data.asked).valueOf() - (a.data.answered ?? a.data.asked).valueOf(),
+);
+const questions = await Promise.all(entries.map(async (e) => ({ e, Content: (await render(e)).Content })));
+const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => entries.some((e) => e.data.category === k));
+---
+
+<BaseLayout title="Domande" description="Domande dei lettori, trasmesse a studenti di conoscenza (ṭullāb al-ʿilm). Anonime per impostazione predefinita, senza registrazione.">
+	<PageIntro
+		kicker="Chiedi a chi sa"
+		icon="question"
+		ar="فَاسْأَلُوا أَهْلَ الذِّكْرِ"
+		title="Domande"
+		lead="Hai un dubbio su una questione di religione? Scrivilo qui: lo trasmetterò a studenti di conoscenza affidabili e, quando arriva una risposta, la pubblicherò in questa pagina."
+	/>
+
+	<aside class="disclaimer reveal" aria-labelledby="avviso">
+		<h2 id="avviso"><Icon name="shield" size={20} /> Prima di scrivere</h2>
+		<ul>
+			<li><strong>Non sono un muftī</strong> né uno studente di conoscenza qualificato: non rispondo personalmente. Le domande vengono <strong>passate ai ṭullāb al-ʿilm</strong>, e le risposte sono riportate citando la fonte.</li>
+			<li>Per questioni urgenti o personali (divorzio, eredità, giuramenti, salute…) rivolgiti direttamente a un ʿālim o a uno studente di conoscenza di fiducia.</li>
+			<li><strong>Scrivi in forma anonima</strong>: è l'impostazione predefinita. Non inserire nomi, luoghi, numeri di telefono o dettagli che permettano di riconoscere te o altre persone.</li>
+			<li>Nessuna registrazione, nessun accesso, nessun cookie. Le domande pubblicate mostrano solo il testo e, se lo scegli, la tua kunya.</li>
+		</ul>
+	</aside>
+
+	<section class="ask reveal" aria-labelledby="scrivi">
+		<h2 id="scrivi" class="orn">Invia una domanda</h2>
+		<form id="domanda-form" data-endpoint={QUESTIONS_ENDPOINT} novalidate>
+			<label class="field">
+				<span>La tua domanda <span class="muted">(obbligatoria)</span></span>
+				<textarea name="question" rows="6" minlength="20" maxlength="3000" required placeholder="As-salām ʿalaykum. Volevo chiedere…"></textarea>
+				<span class="muted hint"><span data-count>0</span> / 3000 caratteri</span>
+			</label>
+
+			<label class="field">
+				<span>Disciplina <span class="muted">(facoltativa)</span></span>
+				<select name="category">
+					<option value="">Non so / altro</option>
+					{(Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => k !== 'varie').map((k) => <option value={k}>{CATEGORIES[k].label}</option>)}
+				</select>
+			</label>
+
+			<fieldset class="field sign">
+				<legend>Firma</legend>
+				<label class="choice">
+					<input type="radio" name="sign" value="anon" checked />
+					<span><strong>Anonimo</strong> <span class="muted">— consigliato</span></span>
+				</label>
+				<label class="choice">
+					<input type="radio" name="sign" value="kunya" />
+					<span><strong>Con la mia kunya</strong> <span class="muted">— es. Abū ʿAbd Allāh, Umm Maryam</span></span>
+				</label>
+
+				<div class="kunya" data-kunya hidden>
+					<div class="row">
+						<label class="field">
+							<span>Abū / Umm</span>
+							<select name="prefix">
+								<option value="abu">Abū (padre di)</option>
+								<option value="umm">Umm (madre di)</option>
+							</select>
+						</label>
+						<label class="field grow">
+							<span>Nome <span class="muted">(in lettere latine o arabe)</span></span>
+							<input name="kname" list="nomi" autocomplete="off" placeholder="es. Abdullah, Maryam, عبد الله" maxlength="40" />
+						</label>
+						<label class="field grow">
+							<span>Provenienza <span class="muted">(facoltativa)</span></span>
+							<input name="nisba" list="nisbe" autocomplete="off" placeholder="es. al-Maghribi, italiano" maxlength="40" />
+						</label>
+					</div>
+					<div class="row script">
+						<span>Mostra la firma</span>
+						<label class="choice inline"><input type="radio" name="script" value="din" checked /> in trascrizione (DIN 31635)</label>
+						<label class="choice inline"><input type="radio" name="script" value="ar" /> in arabo</label>
+					</div>
+					<p class="preview" aria-live="polite">
+						<span class="muted">Anteprima:</span> <strong data-preview>—</strong>
+						<span class="muted approx" data-approx hidden>· resa approssimativa, verrà controllata prima della pubblicazione</span>
+					</p>
+				</div>
+			</fieldset>
+
+			<datalist id="nomi">{NAMES.map(([din]) => <option value={din} />)}</datalist>
+			<datalist id="nisbe">{NISBAS.map(([din]) => <option value={din} />)}</datalist>
+
+			<!-- Campo trappola contro gli invii automatici: le persone non lo vedono. -->
+			<label class="trap" aria-hidden="true">Sito web <input name="website" tabindex="-1" autocomplete="off" /></label>
+
+			<label class="choice consent">
+				<input type="checkbox" name="consent" required />
+				<span>
+					Acconsento al trattamento del testo della domanda (ed eventualmente della firma) per trasmetterlo e, se ritenuto utile, pubblicarlo con la risposta, come descritto
+					nell'<a href={url('/privacy/#domande')}>informativa privacy</a>. So che posso chiedere la cancellazione in qualsiasi momento.
+				</span>
+			</label>
+
+			<p class="actions">
+				<button class="btn primary" type="submit" disabled={!QUESTIONS_ENDPOINT}>
+					<Icon name="arrow" size={16} /> Invia la domanda
+				</button>
+				{!QUESTIONS_ENDPOINT && <span class="muted">La raccolta delle domande sarà attivata a breve, in šāʾ Allāh.</span>}
+			</p>
+			<p class="status" role="status" data-status hidden></p>
+		</form>
+	</section>
+
+	<section class="answers" aria-labelledby="risposte">
+		<h2 id="risposte" class="orn">Domande e risposte</h2>
+		{
+			questions.length === 0 ? (
+				<p class="muted">Non ci sono ancora domande pubblicate.</p>
+			) : (
+				<>
+					{cats.length > 1 && (
+						<p class="filters" role="group" aria-label="Filtra per disciplina">
+							<button class="chip" type="button" data-filter="" aria-pressed="true">Tutte</button>
+							{cats.map((k) => (
+								<button class="chip" type="button" data-filter={k} aria-pressed="false">
+									{CATEGORIES[k].label}
+								</button>
+							))}
+						</p>
+					)}
+					<div class="qa-list">
+						{questions.map(({ e, Content }) => {
+							const d = e.data;
+							const sig = d.signatureScript === 'ar' ? (d.signatureAr ?? d.signature) : (d.signature ?? d.signatureAr);
+							return (
+								<details class="qa reveal" id={e.id} data-category={d.category}>
+									<summary>
+										<span class="q">{d.question}</span>
+										<span class="meta muted">
+											<span class="badge">{CATEGORIES[d.category].label}</span>
+											{sig ? (
+												<span lang={d.signatureScript === 'ar' ? 'ar' : undefined} dir={d.signatureScript === 'ar' ? 'rtl' : undefined}>{sig}</span>
+											) : (
+												<span>Anonimo</span>
+											)}
+											<time datetime={d.asked.toISOString()}>{formatDate(d.asked)}</time>
+										</span>
+									</summary>
+									<div class="answer prose">
+										<Content components={{ Quran, Hadith }} />
+										{(d.answeredBy || d.source) && (
+											<p class="by muted">
+												{d.answeredBy && <>Risposta: {d.answeredBy}</>}
+												{d.answeredBy && d.source && ' · '}
+												{d.source && <>Fonte: {d.source}</>}
+											</p>
+										)}
+										<p class="share">
+											<a href={`#${e.id}`} class="muted">Link a questa domanda</a>
+										</p>
+									</div>
+								</details>
+							);
+						})}
+					</div>
+				</>
+			)
+		}
+	</section>
+</BaseLayout>
+
+<script>
+	import { composeKunya } from '../../lib/kunya';
+
+	const form = document.querySelector<HTMLFormElement>('#domanda-form');
+	if (form) {
+		const $ = <T extends Element>(s: string) => form.querySelector<T>(s)!;
+		const q = $<HTMLTextAreaElement>('[name=question]');
+		const kunyaBox = $<HTMLElement>('[data-kunya]');
+		const preview = $<HTMLElement>('[data-preview]');
+		const approx = $<HTMLElement>('[data-approx]');
+		const status = $<HTMLElement>('[data-status]');
+		const started = Date.now();
+
+		q.addEventListener('input', () => ($('[data-count]').textContent = String(q.value.length)));
+
+		const kunya = () => {
+			const fd = new FormData(form);
+			return {
+				r: composeKunya(fd.get('prefix') === 'umm' ? 'umm' : 'abu', String(fd.get('kname') ?? ''), String(fd.get('nisba') ?? '')),
+				script: fd.get('script') === 'ar' ? 'ar' : 'din',
+			};
+		};
+		const update = () => {
+			const signed = new FormData(form).get('sign') === 'kunya';
+			kunyaBox.hidden = !signed;
+			const { r, script } = kunya();
+			preview.textContent = r.din ? (script === 'ar' ? r.ar : r.din) : '—';
+			preview.lang = script === 'ar' ? 'ar' : '';
+			preview.dir = script === 'ar' ? 'rtl' : 'auto';
+			approx.hidden = !r.approx;
+		};
+		form.addEventListener('input', update);
+		form.addEventListener('change', update);
+
+		const say = (msg: string, ok = false) => {
+			status.hidden = false;
+			status.textContent = msg;
+			status.classList.toggle('ok', ok);
+		};
+
+		form.addEventListener('submit', async (ev) => {
+			ev.preventDefault();
+			const endpoint = form.dataset.endpoint;
+			const fd = new FormData(form);
+			const question = String(fd.get('question') ?? '').trim();
+			if (!endpoint) return say('La raccolta delle domande non è ancora attiva.');
+			if (question.length < 20) return say('Scrivi la domanda per esteso (almeno 20 caratteri).');
+			if (!fd.get('consent')) return say('Per inviare serve il consenso indicato in fondo al modulo.');
+			const signed = fd.get('sign') === 'kunya';
+			const { r, script } = kunya();
+			if (signed && !r.din) return say('Scrivi il nome della kunya, oppure scegli «Anonimo».');
+			const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+			btn.disabled = true;
+			say('Invio in corso…');
+			try {
+				const res = await fetch(endpoint, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						question,
+						category: fd.get('category') || '',
+						signature: signed ? r.din : '',
+						signatureAr: signed ? r.ar : '',
+						signatureScript: script,
+						approx: signed && r.approx,
+						website: fd.get('website') || '',
+						elapsed: Date.now() - started,
+					}),
+				});
+				if (!res.ok) throw new Error(String(res.status));
+				form.reset();
+				update();
+				say('Ǧazāka Allāhu ḫayran: la domanda è arrivata. Se verrà pubblicata con la risposta la troverai in questa pagina.', true);
+			} catch {
+				say('Non è stato possibile inviare la domanda. Riprova tra qualche minuto.');
+			} finally {
+				btn.disabled = false;
+			}
+		});
+		update();
+	}
+
+	// Filtro per disciplina delle domande pubblicate.
+	const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+	chips.forEach((chip) =>
+		chip.addEventListener('click', () => {
+			const run = () => {
+				chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+				document.querySelectorAll<HTMLElement>('.qa').forEach((qa) => {
+					qa.hidden = !!chip.dataset.filter && qa.dataset.category !== chip.dataset.filter;
+				});
+			};
+			document.startViewTransition ? document.startViewTransition(run) : run();
+		}),
+	);
+	// Apre la domanda indicata nell'indirizzo (#id).
+	if (location.hash) document.querySelector<HTMLDetailsElement>(`details${CSS.escape(location.hash)}`)?.setAttribute('open', '');
+</script>
+
+<style>
+	.disclaimer {
+		border: 1px solid var(--gold);
+		border-radius: var(--radius);
+		background: color-mix(in srgb, var(--gold) 9%, var(--surface));
+		padding: 1rem 1.4rem;
+	}
+	.disclaimer h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0 0 0.5rem;
+		font-size: 1.3rem;
+	}
+	.disclaimer ul {
+		margin: 0;
+		padding-inline-start: 1.2rem;
+		display: grid;
+		gap: 0.35rem;
+	}
+	.ask {
+		margin-top: 2.5rem;
+	}
+	form {
+		display: grid;
+		gap: 1.1rem;
+		max-width: 46rem;
+	}
+	.field {
+		display: grid;
+		gap: 0.3rem;
+		border: 0;
+		padding: 0;
+		margin: 0;
+	}
+	.field > span:first-child,
+	legend {
+		font-weight: 700;
+		margin-bottom: 0.25rem;
+	}
+	textarea,
+	input:not([type='radio'], [type='checkbox']),
+	select {
+		font: inherit;
+		color: var(--text);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		padding: 0.6rem 0.8rem;
+		transition:
+			border-color 0.2s,
+			box-shadow 0.2s;
+	}
+	textarea:focus,
+	input:focus,
+	select:focus {
+		outline: none;
+		border-color: var(--gold);
+		box-shadow: 0 0 0 3px rgb(192 138 62 / 0.2);
+	}
+	textarea {
+		resize: vertical;
+		min-height: 8rem;
+	}
+	.hint {
+		font-size: 0.8rem;
+		justify-self: end;
+	}
+	.choice {
+		display: flex;
+		gap: 0.6rem;
+		align-items: flex-start;
+		cursor: pointer;
+		padding: 0.35rem 0;
+	}
+	.choice input {
+		margin-top: 0.35rem;
+		accent-color: var(--maroon-700);
+	}
+	.inline {
+		display: inline-flex;
+		padding: 0;
+	}
+	.kunya {
+		margin-top: 0.5rem;
+		padding: 1rem;
+		border: 1px dashed var(--border);
+		border-radius: var(--radius);
+		display: grid;
+		gap: 0.8rem;
+		animation: title-in 0.4s ease both;
+	}
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1rem;
+		align-items: end;
+	}
+	.grow {
+		flex: 1 1 12rem;
+	}
+	.script {
+		align-items: center;
+	}
+	.preview {
+		margin: 0;
+	}
+	.preview strong {
+		font-size: 1.15rem;
+		color: var(--accent);
+	}
+	.approx {
+		font-size: 0.85rem;
+	}
+	.trap {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+	.consent {
+		font-size: 0.92rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		align-items: center;
+		margin: 0;
+	}
+	.primary {
+		background: var(--maroon-700);
+		color: var(--parchment);
+		border-color: var(--maroon-700);
+		font-size: 1rem;
+		padding: 0.55rem 1.2rem;
+		cursor: pointer;
+	}
+	.primary:disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
+	}
+	.status {
+		margin: 0;
+		padding: 0.6rem 0.9rem;
+		border-radius: var(--radius);
+		background: var(--surface);
+		border: 1px solid var(--border);
+	}
+	.status.ok {
+		border-color: #4d7a3a;
+	}
+	.answers {
+		margin-top: 3rem;
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	.chip {
+		font: inherit;
+		font-size: 0.9rem;
+		padding: 0.25rem 0.85rem;
+		border-radius: 999px;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		color: var(--text);
+		cursor: pointer;
+		transition:
+			background 0.2s,
+			color 0.2s;
+	}
+	.chip[aria-pressed='true'] {
+		background: var(--maroon-700);
+		color: var(--parchment);
+		border-color: var(--maroon-700);
+	}
+	.qa-list {
+		display: grid;
+		gap: 0.9rem;
+	}
+	.qa {
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		box-shadow: var(--shadow);
+		overflow: hidden;
+		transition: border-color 0.2s;
+	}
+	.qa[open] {
+		border-color: var(--gold);
+	}
+	.qa summary {
+		display: grid;
+		gap: 0.4rem;
+		padding: 1rem 1.25rem;
+		cursor: pointer;
+		list-style: none;
+	}
+	.qa summary::-webkit-details-marker {
+		display: none;
+	}
+	.q {
+		font-family: var(--font-amiri), serif;
+		font-size: 1.2rem;
+		font-weight: 700;
+		color: var(--accent);
+		unicode-bidi: plaintext;
+	}
+	.qa .meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		align-items: center;
+		font-size: 0.85rem;
+	}
+	.answer {
+		padding: 0 1.25rem 1rem;
+		border-top: 1px dashed var(--border);
+		max-width: none;
+	}
+	.by,
+	.share {
+		font-size: 0.88rem;
+	}
+</style>

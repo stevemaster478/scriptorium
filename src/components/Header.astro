@@ -1,20 +1,25 @@
 ---
 import { AUTHOR, AUTHOR_AR } from '../consts';
 import { url } from '../lib/url';
+import Icon from './Icon.astro';
 
 const links = [
-	{ href: '/', label: 'Home' },
-	{ href: '/blog/', label: 'Articoli' },
-	{ href: '/categorie/', label: 'Categorie' },
-	{ href: '/argomenti/', label: 'Argomenti' },
-	{ href: '/chi-sono/', label: 'Chi sono' },
-];
+	{ href: '/', label: 'Home', icon: 'home' },
+	{ href: '/blog/', label: 'Articoli', icon: 'pen' },
+	{ href: '/appunti/', label: 'Appunti', icon: 'notebook' },
+	{ href: '/domande/', label: 'Domande', icon: 'question' },
+	{ href: '/biblioteca/', label: 'Biblioteca', icon: 'books' },
+	{ href: '/risorse/', label: 'Risorse', icon: 'globe' },
+	{ href: '/argomenti/', label: 'Esplora', icon: 'compass', also: ['/categorie/'] },
+	{ href: '/chi-sono/', label: 'Chi sono', icon: 'user' },
+] as const;
 
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isActive = (href: string) => {
-	const target = url(href).replace(/\/$/, '') || '/';
-	return href === '/' ? current === target : current.startsWith(target);
-};
+const isActive = (l: (typeof links)[number]) =>
+	[l.href, ...('also' in l ? l.also : [])].some((href) => {
+		const target = url(href).replace(/\/$/, '') || '/';
+		return href === '/' ? current === target : current.startsWith(target);
+	});
 ---
 
 <header class="site-header">
@@ -23,13 +28,21 @@ const isActive = (href: string) => {
 			<span class="brand-ar" lang="ar" dir="rtl">{AUTHOR_AR}</span>
 			<span class="brand-lat">{AUTHOR}</span>
 		</a>
-		<nav aria-label="Navigazione principale">
+		<div class="tools">
+			<a class="tool" href={url('/blog/#cerca')} aria-label="Cerca negli articoli"><Icon name="search" size={20} /></a>
+			<button class="tool menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principale" aria-label="Apri il menu">
+				<Icon name="menu" size={22} class="i-open" />
+				<Icon name="close" size={22} class="i-close" />
+			</button>
+		</div>
+		<nav id="menu-principale" aria-label="Navigazione principale">
 			<ul>
 				{
 					links.map((l) => (
 						<li>
-							<a href={url(l.href)} aria-current={isActive(l.href) ? 'page' : undefined}>
-								{l.label}
+							<a href={url(l.href)} aria-current={isActive(l) ? 'page' : undefined}>
+								<Icon name={l.icon} size={17} />
+								<span>{l.label}</span>
 							</a>
 						</li>
 					))
@@ -38,6 +51,21 @@ const isActive = (href: string) => {
 		</nav>
 	</div>
 </header>
+
+<script>
+	// Menu a scomparsa sugli schermi piccoli.
+	const btn = document.querySelector<HTMLButtonElement>('.menu-toggle');
+	const header = document.querySelector('.site-header');
+	btn?.addEventListener('click', () => {
+		const open = btn.getAttribute('aria-expanded') !== 'true';
+		btn.setAttribute('aria-expanded', String(open));
+		btn.setAttribute('aria-label', open ? 'Chiudi il menu' : 'Apri il menu');
+		header?.classList.toggle('is-open', open);
+	});
+	document.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape' && header?.classList.contains('is-open')) btn?.click();
+	});
+</script>
 
 <style>
 	.site-header {
@@ -84,17 +112,92 @@ const isActive = (href: string) => {
 	ul {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1.25rem;
+		gap: 0.25rem 1.1rem;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
 	nav a {
 		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
 		color: var(--parchment);
 		text-decoration: none;
 		padding: 0.35rem 0;
 		transition: color 0.2s;
+	}
+	nav a :global(.icon) {
+		opacity: 0.75;
+		transition:
+			transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
+			opacity 0.2s;
+	}
+	nav a:hover :global(.icon),
+	nav a[aria-current='page'] :global(.icon) {
+		opacity: 1;
+		transform: translateY(-2px) rotate(-8deg);
+	}
+	.tools {
+		display: none;
+		gap: 0.25rem;
+		margin-inline-start: auto;
+	}
+	.tool {
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border: 1px solid rgb(212 175 55 / 0.35);
+		border-radius: 50%;
+		background: transparent;
+		color: var(--gold-light);
+		cursor: pointer;
+		transition:
+			background 0.2s,
+			transform 0.2s;
+	}
+	.tool:hover {
+		background: rgb(212 175 55 / 0.12);
+		transform: scale(1.06);
+	}
+	.menu-toggle :global(.i-close) {
+		display: none;
+	}
+	.is-open .menu-toggle :global(.i-close) {
+		display: block;
+	}
+	.is-open .menu-toggle :global(.i-open) {
+		display: none;
+	}
+	@media (max-width: 1060px) {
+		.tools {
+			display: flex;
+		}
+		nav {
+			display: grid;
+			grid-template-rows: 0fr;
+			flex-basis: 100%;
+			transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+		}
+		nav ul {
+			overflow: hidden;
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+			gap: 0.25rem 1rem;
+		}
+		.is-open nav {
+			grid-template-rows: 1fr;
+		}
+		.is-open nav ul {
+			padding-block: 0.5rem 0.75rem;
+		}
+		nav a {
+			padding: 0.55rem 0;
+		}
+		.site-header:not(.is-open) nav li {
+			animation: none;
+		}
 	}
 	nav a::after {
 		content: '';
@@ -153,6 +256,15 @@ const isActive = (href: string) => {
 		}
 		nav li:nth-child(5) {
 			animation-delay: 0.2s;
+		}
+		nav li:nth-child(6) {
+			animation-delay: 0.25s;
+		}
+		nav li:nth-child(7) {
+			animation-delay: 0.3s;
+		}
+		nav li:nth-child(8) {
+			animation-delay: 0.35s;
 		}
 	}
 	@keyframes header-compact {
