@@ -165,7 +165,19 @@ const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => posts.some
 		cat ? url.searchParams.set('c', cat) : url.searchParams.delete('c');
 		history.replaceState(null, '', url);
 	}
-	form.addEventListener('input', apply);
+	// Le schede si spostano con un'animazione quando cambia il filtro.
+	const calm = matchMedia('(prefers-reduced-motion: reduce)');
+	cards.forEach((card, i) => (card.style.viewTransitionName = `card-${i}`));
+	function animated() {
+		if (!document.startViewTransition || calm.matches) return apply();
+		document.startViewTransition(apply);
+	}
+	let timer: number | undefined;
+	form.addEventListener('input', (e) => {
+		clearTimeout(timer);
+		// sulla digitazione si aspetta un attimo, sui filtri si reagisce subito
+		timer = window.setTimeout(animated, (e.target as HTMLElement).matches('input[type=search]') ? 180 : 0);
+	});
 	form.addEventListener('submit', (e) => e.preventDefault());
 	apply();
 </script>

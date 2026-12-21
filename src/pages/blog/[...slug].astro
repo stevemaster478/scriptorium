@@ -165,11 +165,13 @@ const jsonLd = JSON.stringify({
 		background: linear-gradient(90deg, var(--gold), var(--gold-light));
 		transform-origin: left;
 		transform: scaleX(0);
-		z-index: 20;
+		z-index: 40;
 	}
 	@supports (animation-timeline: scroll()) {
 		.progress {
-			animation: progress linear both;
+			animation-name: progress;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
 			animation-timeline: scroll(root);
 		}
 	}

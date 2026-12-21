@@ -321,3 +321,70 @@ html {
 [hidden] {
 	display: none !important;
 }
+
+/* ---- Dettagli dinamici (fuori dalla lettura degli articoli) ---- */
+
+/* Freccia dei pulsanti che "spinge" al passaggio del mouse */
+.btn span[aria-hidden] {
+	display: inline-block;
+	transition: transform 0.25s ease;
+}
+.btn:hover span[aria-hidden] {
+	transform: translateX(4px);
+}
+.btn {
+	transition:
+		background-color 0.2s,
+		color 0.2s,
+		box-shadow 0.2s;
+}
+.btn:hover {
+	box-shadow: 0 4px 14px rgb(91 15 25 / 0.25);
+}
+
+/* Titoli di sezione con filetto dorato che si disegna entrando nello schermo */
+.orn {
+	position: relative;
+	padding-bottom: 0.4rem;
+}
+.orn::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 4rem;
+	height: 2px;
+	background: linear-gradient(90deg, var(--gold), transparent);
+	transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.orn::after {
+			animation-name: draw;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: view();
+			animation-range: entry 20% cover 30%;
+		}
+	}
+}
+@keyframes draw {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+/* Titoli delle pagine (non degli articoli) che entrano con dolcezza */
+@media (prefers-reduced-motion: no-preference) {
+	.page > h1,
+	.page > .prose > h1 {
+		animation: title-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	}
+}
+@keyframes title-in {
+	from {
+		opacity: 0;
+		letter-spacing: 0.04em;
+		transform: translateY(10px);
+	}
+}

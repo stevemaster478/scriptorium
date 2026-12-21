@@ -30,7 +30,10 @@ const used = (Object.keys(CATEGORIES) as CategoryKey[])
 				class="calligrafia"
 			/>
 		</div>
-		<h1 class="reveal">{AUTHOR}</h1>
+		<h1 class="name" aria-label={AUTHOR}>
+			<span class="lat" aria-hidden="true">{AUTHOR}</span>
+			<span class="ar" lang="ar" dir="rtl" aria-hidden="true">{AUTHOR_AR}</span>
+		</h1>
 		<p class="lead reveal">{SITE_DESCRIPTION}</p>
 		<div class="ayah reveal">
 			<Quran
@@ -46,7 +49,7 @@ const used = (Object.keys(CATEGORIES) as CategoryKey[])
 
 	<section aria-labelledby="ultimi">
 		<div class="section-head">
-			<h2 id="ultimi">Ultimi articoli</h2>
+			<h2 id="ultimi" class="orn">Ultimi articoli</h2>
 			<a class="btn" href={url('/blog/')}>Tutti gli articoli <span aria-hidden="true">→</span></a>
 		</div>
 		{
@@ -65,7 +68,7 @@ const used = (Object.keys(CATEGORIES) as CategoryKey[])
 	{
 		used.length > 0 && (
 			<section aria-labelledby="discipline" class="disc">
-				<h2 id="discipline">Esplora per disciplina</h2>
+				<h2 id="discipline" class="orn">Esplora per disciplina</h2>
 				<ul>
 					{used.map((c) => (
 						<li>
@@ -129,10 +132,33 @@ const used = (Object.keys(CATEGORIES) as CategoryKey[])
 		aspect-ratio: 1;
 		object-fit: cover;
 	}
-	h1 {
+	/* Nome: alterna la trascrizione e la scrittura araba */
+	.name {
+		display: grid;
+		justify-items: center;
+		align-items: center;
 		color: var(--parchment);
 		margin: 1.75rem 0 0.25rem;
 		position: relative;
+	}
+	.name > span {
+		grid-area: 1 / 1;
+	}
+	.name .ar {
+		font-size: 1.25em;
+		line-height: 1.5;
+		color: var(--gold-light);
+	}
+	/* Motivo geometrico (stella a otto punte) che scorre lentamente */
+	.hero::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		opacity: 0.07;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23e0b46a' stroke-width='1.2'%3E%3Crect x='21' y='21' width='38' height='38' transform='rotate(45 40 40)'/%3E%3Crect x='21' y='21' width='38' height='38'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3C/g%3E%3C/svg%3E");
+		background-size: 80px 80px;
+		mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+		pointer-events: none;
 	}
 	.lead {
 		max-width: 40rem;
@@ -230,6 +256,57 @@ const used = (Object.keys(CATEGORIES) as CategoryKey[])
 		}
 		.scroll-cue {
 			animation: bob 2.4s ease-in-out infinite;
+		}
+		.name {
+			animation: fade-up 0.9s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		}
+		.name > span {
+			animation: name-swap 9s ease-in-out infinite both;
+		}
+		.name .ar {
+			/* mezzo ciclo di sfasamento: quando una forma sparisce, compare l'altra */
+			animation-delay: -4.5s;
+		}
+		.hero::before {
+			animation: pattern-drift 90s linear infinite;
+		}
+		.disc li {
+			animation-name: chip-in;
+			animation-timing-function: linear;
+			animation-fill-mode: both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 80%;
+		}
+	}
+	/* Senza animazioni: entrambe le forme del nome, una sopra l'altra */
+	@media (prefers-reduced-motion: reduce) {
+		.name > span {
+			grid-area: auto;
+		}
+	}
+	@keyframes name-swap {
+		0%,
+		42% {
+			opacity: 1;
+			filter: blur(0);
+			transform: none;
+		}
+		50%,
+		92% {
+			opacity: 0;
+			filter: blur(6px);
+			transform: translateY(-0.3em) scale(0.97);
+		}
+	}
+	@keyframes pattern-drift {
+		to {
+			background-position: 800px 400px;
+		}
+	}
+	@keyframes chip-in {
+		from {
+			opacity: 0;
+			transform: translateY(16px) scale(0.95);
 		}
 	}
 	@keyframes fade-up {

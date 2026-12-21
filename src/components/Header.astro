@@ -41,6 +41,9 @@ const isActive = (href: string) => {
 
 <style>
 	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 30;
 		background: var(--maroon-900);
 		color: var(--parchment);
 		border-bottom: 3px solid var(--gold);
@@ -64,6 +67,14 @@ const isActive = (href: string) => {
 		font-family: var(--font-amiri), serif;
 		font-size: 1.5rem;
 		color: var(--gold-light);
+		background: linear-gradient(100deg, var(--gold-light) 40%, #fff3d6 50%, var(--gold-light) 60%) 200% 0 / 250% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		transition: background-position 0.9s ease;
+	}
+	.brand:hover .brand-ar {
+		color: transparent;
+		background-position: -50% 0;
 	}
 	.brand-lat {
 		font-family: var(--font-amiri), serif;
@@ -101,5 +112,70 @@ const isActive = (href: string) => {
 	nav a:hover::after,
 	nav a[aria-current='page']::after {
 		transform: scaleX(1);
+	}
+
+	/* Scorrendo la pagina l'intestazione si compatta e prende un'ombra */
+	@media (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: scroll()) {
+			.site-header {
+				animation-name: header-compact;
+				animation-timing-function: linear;
+				animation-fill-mode: both;
+				animation-timeline: scroll(root);
+				animation-range: 0 160px;
+			}
+			.header-inner {
+				animation-name: header-pad;
+				animation-timing-function: linear;
+				animation-fill-mode: both;
+				animation-timeline: scroll(root);
+				animation-range: 0 160px;
+			}
+			.brand-ar {
+				animation-name: brand-shrink;
+				animation-timing-function: linear;
+				animation-fill-mode: both;
+				animation-timeline: scroll(root);
+				animation-range: 0 160px;
+			}
+		}
+		nav li {
+			animation: nav-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		}
+		nav li:nth-child(2) {
+			animation-delay: 0.05s;
+		}
+		nav li:nth-child(3) {
+			animation-delay: 0.1s;
+		}
+		nav li:nth-child(4) {
+			animation-delay: 0.15s;
+		}
+		nav li:nth-child(5) {
+			animation-delay: 0.2s;
+		}
+	}
+	@keyframes header-compact {
+		to {
+			background: rgb(42 7 11 / 0.92);
+			box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+			backdrop-filter: blur(8px);
+		}
+	}
+	@keyframes header-pad {
+		to {
+			padding-block: 0.45rem;
+		}
+	}
+	@keyframes brand-shrink {
+		to {
+			font-size: 1.2rem;
+		}
+	}
+	@keyframes nav-in {
+		from {
+			opacity: 0;
+			transform: translateY(-8px);
+		}
 	}
 </style>
