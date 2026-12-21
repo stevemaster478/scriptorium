@@ -1,0 +1,5 @@
+# Override di sicurezza: svgo (usato da Astro) dipende ancora da css-select 6,
+# che richiede css-what 7, vulnerabile (GHSA, corretto in 8.1.0).
+# Rimuovere quando svgo passerà a css-select 7.
+overrides:
+  css-what: ^8.1.0
