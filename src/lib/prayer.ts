@@ -38,6 +38,10 @@ export interface PrayerTimes {
 	midnight: Date;
 	/** Inizio dell'ultimo terzo della notte. */
 	lastThird: Date;
+	/** Inizio del Ḍuḥā: il sole si è alzato «di una lancia» (circa 15 minuti dopo l'alba). */
+	duha: Date;
+	/** Il sole allo zenit: da qui fino all'inizio dello Ẓuhr la preghiera volontaria è vietata. */
+	zenith: Date;
 }
 
 function julian(y: number, m: number, d: number) {
@@ -130,6 +134,9 @@ export function prayerTimes(y: number, m: number, d: number, o: PrayerOptions): 
 		isha: later(at(t.isha), 2),
 		midnight: earlier(at(t.sunset + nightLen / 2), 0),
 		lastThird: later(at(t.sunset + (2 * nightLen) / 3), 0),
+		duha: later(at(t.sunrise), 15),
+		// Ibn ʿUṯaymīn: circa dieci minuti prima dello Ẓuhr.
+		zenith: earlier(at(t.dhuhr), 10),
 	};
 }
 

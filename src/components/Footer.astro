@@ -111,7 +111,8 @@ const columns = [
 		const now = new Date();
 		const greg = now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 		const hijri = formatHijri(now);
-		el.querySelector('span')!.textContent = hijri ? `${greg} · ${hijri}` : greg;
+		el.querySelector('span')!.textContent = hijri ? `${greg} · ~${hijri}` : greg;
+		if (hijri) el.title = 'La data dell’Egira è indicativa (~ = circa): dipende dall’avvistamento della luna.';
 		el.hidden = false;
 	}
 </script>

@@ -4,8 +4,8 @@
 //
 // Variabili (wrangler.toml / segreti):
 //   GITHUB_TOKEN    token "fine-grained" con permesso Issues: Read and write sul repository privato
-//   GITHUB_REPO     es. stevemaster478/scriptorium-domande
-//   ALLOWED_ORIGIN  es. https://stevemaster478.github.io
+//   GITHUB_REPO     es. abuwaraqah/domande
+//   ALLOWED_ORIGIN  es. https://abuwaraqah.github.io
 
 const CATEGORIES = ['aqida', 'manhag', 'tafsir', 'hadith', 'fiqh', 'sira', 'tarih', 'luga', 'fawaid', 'varie', ''];
 

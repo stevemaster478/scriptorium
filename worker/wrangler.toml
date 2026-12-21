@@ -9,8 +9,8 @@ logpush = false
 enabled = false
 
 [vars]
-GITHUB_REPO = "stevemaster478/scriptorium-domande"
-ALLOWED_ORIGIN = "https://stevemaster478.github.io"
+GITHUB_REPO = "abuwaraqah/domande"
+ALLOWED_ORIGIN = "https://abuwaraqah.github.io"
 
 # Limite di 5 domande al minuto per mittente (facoltativo).
 [[ratelimits]]

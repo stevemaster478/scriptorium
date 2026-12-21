@@ -273,7 +273,7 @@ export function remarkObsidian({ base = '' } = {}) {
 	};
 }
 
-/** Plugin rehype: aggiunge il percorso base agli indirizzi interni (/media/… → /scriptorium/media/…). */
+/** Plugin rehype: aggiunge il percorso base agli indirizzi interni (/media/… → /media/…). */
 export function rehypeBase({ base = '' } = {}) {
 	const b = base.replace(/\/$/, '');
 	const fix = (v) =>

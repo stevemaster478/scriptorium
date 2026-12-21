@@ -13,8 +13,8 @@ const CONNECT = ['\'self\'', QUESTIONS_ENDPOINT && new URL(QUESTIONS_ENDPOINT).o
 // Indirizzo pubblico del sito. Su GitHub Pages (repository di progetto) è
 // https://<utente>.github.io/<repository>. Il workflow di deploy li imposta
 // automaticamente; i valori qui sotto valgono per build locali.
-const SITE = process.env.SITE_URL ?? 'https://stevemaster478.github.io';
-const BASE = process.env.BASE_PATH ?? '/scriptorium';
+const SITE = process.env.SITE_URL ?? 'https://abuwaraqah.github.io';
+const BASE = process.env.BASE_PATH ?? '/';
 
 // https://astro.build/config
 export default defineConfig({

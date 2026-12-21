@@ -1,4 +1,5 @@
 ---
+import Hadith from '../../components/Hadith.astro';
 import PageIntro from '../../components/PageIntro.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { HIJRI_MONTHS } from '../../lib/hijri';
@@ -10,6 +11,9 @@ const tools = [
 	{ id: 'qibla', emoji: '🧭', title: 'Direzione della Qibla', text: 'Gradi da nord, distanza dalla Kaʿba e bussola sul telefono.' },
 	{ id: 'calendario', emoji: '📅', title: 'Calendario dell’Egira', text: 'Data di oggi, prossime ricorrenze e conversione delle date.' },
 	{ id: 'zakat', emoji: '⚖️', title: 'Calcolo della zakāt', text: 'Denaro, oro, argento e merci, confrontati con il niṣāb.' },
+	{ id: 'fitr', emoji: '🌾', title: 'Zakāt al-fiṭr', text: 'Quanti chili di cibo dare per te e per la tua famiglia, e quando.' },
+	{ id: 'fidya', emoji: '🍲', title: 'Fidya dell’astensione', text: 'Per chi non può osservare l’astensione né recuperare: quanto cibo dare.' },
+	{ id: 'misure', emoji: '📏', title: 'Misure della Šarīʿa', text: 'Ṣāʿ, mudd, dīnār, dirham e wasq convertiti in grammi e chili.' },
 ];
 ---
 
@@ -26,21 +30,26 @@ const tools = [
 		lead="Piccoli aiuti per la routine quotidiana. Tutto viene calcolato sul tuo dispositivo: la posizione e le cifre che inserisci non vengono inviate né salvate."
 	/>
 
-	<ul class="tiles jump-tiles">
-		{
-			tools.map((t) => (
-				<li class="reveal">
-					<div class="tile">
-						<span class="emoji" aria-hidden="true">{t.emoji}</span>
-						<h2 class="tile-title">
-							<a class="stretched" href={`#${t.id}`}>{t.title}</a>
-						</h2>
-						<p class="muted">{t.text}</p>
-					</div>
-				</li>
-			))
-		}
-	</ul>
+	<nav aria-label="Strumenti" class="tool-nav" data-tool-nav>
+		<ul class="tiles jump-tiles">
+			{
+				tools.map((t) => (
+					<li class="reveal">
+						<div class="tile">
+							<span class="emoji" aria-hidden="true">{t.emoji}</span>
+							<h2 class="tile-title">
+								<a class="stretched" href={`#${t.id}`} data-tab={t.id}>
+									{t.title}
+								</a>
+							</h2>
+							<p class="muted">{t.text}</p>
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</nav>
+	<p class="pick muted" data-pick>Scegli uno strumento qui sopra.</p>
 
 	<!-- Posizione, condivisa da orari e Qibla -->
 	<section id="preghiere" class="tool-box" aria-labelledby="h-preghiere">
@@ -81,11 +90,32 @@ const tools = [
 
 		<ol class="times" data-times></ol>
 
+		<h3>Preghiere volontarie</h3>
+		<ul class="nafl" data-nafl></ul>
+		<p class="muted small">
+			La preghiera volontaria è vietata in tre momenti: dopo la preghiera del Fağr finché il sole non si è alzato di una lancia; quando il sole è
+			allo zenit, finché non declina (Muslim 831, dal detto di ʿUqba ibn ʿĀmir); dopo la preghiera dell’ʿAṣr fino al tramonto.
+		</p>
+		<Hadith
+			ar="لاَ صَلاَةَ بَعْدَ الصُّبْحِ حَتَّى تَرْتَفِعَ الشَّمْسُ، وَلاَ صَلاَةَ بَعْدَ الْعَصْرِ حَتَّى تَغِيبَ الشَّمْسُ"
+			en="I heard Allāh's Messenger (ﷺ) saying, ‘There is no prayer after the morning prayer till the sun rises, and there is no prayer after the ʿAṣr prayer till the sun sets.’"
+			source="al-Buḫārī, n. 586 (Abū Saʿīd al-Ḫudrī)"
+		/>
+		<p class="muted small">
+			Secondo Ibn Taymiyya, Ibn Bāz e Ibn ʿUṯaymīn sono escluse le preghiere legate a una causa (come i due rakʿa di saluto alla moschea)
+			e il recupero delle preghiere obbligatorie dimenticate.
+		</p>
+
+		<details class="month" data-month-box>
+			<summary>📆 Orari di tutto il mese</summary>
+			<div class="table-wrap"><table data-month></table></div>
+		</details>
+
 		<p class="muted small">
 			Gli orari sono calcolati astronomicamente, con un margine di prudenza: l’alba (fine del tempo del Fağr) è anticipata di 2 minuti, l’inizio di
 			Ẓuhr, ʿAṣr, Maġrib e ʿIšāʾ è posticipato di 2–3 minuti. Il calcolo è stato confrontato con quello di
-			<a href="https://www.waqti.app" target="_blank" rel="noopener noreferrer">Waqti</a>, con differenze di uno o due minuti al massimo. Per il
-			digiuno smetti di mangiare prima dell’orario indicato per il Fağr. Gli orari possono differire di qualche minuto da quelli della moschea della tua
+			<a href="https://www.waqti.app" target="_blank" rel="noopener noreferrer">Waqti</a>, con differenze di uno o due minuti al massimo. Per
+			l’astensione (ṣawm) smetti di mangiare prima dell’orario indicato per il Fağr. Gli orari possono differire di qualche minuto da quelli della moschea della tua
 			città: in caso di dubbio segui la moschea. La «metà della notte», contata dal Maġrib al Fağr, segna la fine del tempo scelto
 			per l’ʿIšāʾ; l’ultimo terzo è il momento in cui Allāh discende al cielo più vicino, come riportato nei detti profetici.
 		</p>
@@ -101,8 +131,15 @@ const tools = [
 				</div>
 			</div>
 			<div class="qibla-info">
+				<label class="field">
+					<span>Città</span>
+					<select data-city-mirror>
+						{CITIES.map((c) => <option value={c.id}>{c.name}</option>)}
+						<option value="geo">📍 La mia posizione…</option>
+					</select>
+				</label>
 				<p class="big"><strong data-qibla-deg>—</strong></p>
-				<p class="muted" data-qibla-text>Scegli una città o usa la tua posizione nella sezione degli orari.</p>
+				<p class="muted" data-qibla-text></p>
 				<button class="btn" type="button" data-compass hidden>📱 Usa la bussola del telefono</button>
 				<p class="muted small" data-compass-msg aria-live="polite"></p>
 			</div>
@@ -123,6 +160,7 @@ const tools = [
 
 		<h3>Prossime ricorrenze</h3>
 		<ul class="events" data-events></ul>
+		<p class="legend"><span class="approx" title="circa">~</span> = <strong>circa</strong>: la data dipende dall’avvistamento della luna nuova e può spostarsi di un giorno, a volte due.</p>
 
 		<h3>Converti una data</h3>
 		<div class="convert">
@@ -145,10 +183,16 @@ const tools = [
 				<p class="result" data-conv-h-out aria-live="polite"></p>
 			</div>
 		</div>
+		<p class="legend"><span class="approx" title="circa">~</span> = <strong>circa</strong>, come sopra.</p>
 		<p class="muted small">
-			Il calendario usato è quello di Umm al-Qurā (Arabia Saudita). L’inizio effettivo dei mesi, in particolare di Ramaḍān, di Šawwāl e di Ḏū
-			l-Ḥiǧǧa, dipende dall’avvistamento della luna nuova: le date qui sopra sono indicative.
+			Il calendario di riferimento è quello di Umm al-Qurā (Arabia Saudita), calcolato in anticipo. Nella Sunna l’inizio di Ramaḍān e la sua fine si
+			stabiliscono con l’avvistamento della luna nuova. Per questo tutte le date qui sopra sono indicative: segui l’annuncio dell’avvistamento.
 		</p>
+		<Hadith
+			ar="صُومُوا لِرُؤْيَتِهِ، وَأَفْطِرُوا لِرُؤْيَتِهِ، فَإِنْ غُبِّيَ عَلَيْكُمْ فَأَكْمِلُوا عِدَّةَ شَعْبَانَ ثَلاَثِينَ"
+			en="The Prophet (ﷺ) or Abū l-Qāsim said, ‘Start fasting on seeing the crescent (of Ramaḍān), and give up fasting on seeing the crescent (of Šawwāl), and if the sky is overcast (and you cannot see it), complete thirty days of Šaʿbān.’"
+			source="al-Buḫārī, n. 1909 (Abū Hurayra)"
+		/>
 	</section>
 
 	<section id="zakat" class="tool-box" aria-labelledby="h-zakat">
@@ -190,6 +234,107 @@ const tools = [
 			chiedi a chi ha conoscenza, anche dalla pagina <a href={url('/domande/')}>Domande</a>.
 		</p>
 	</section>
+	<section id="fitr" class="tool-box" aria-labelledby="h-fitr">
+		<h2 id="h-fitr" class="orn">🌾 Zakāt al-fiṭr</h2>
+		<Hadith
+			ar="فَرَضَ رَسُولُ اللَّهِ صلى الله عليه وسلم زَكَاةَ الْفِطْرِ صَاعًا مِنْ تَمْرٍ، أَوْ صَاعًا مِنْ شَعِيرٍ عَلَى الْعَبْدِ وَالْحُرِّ، وَالذَّكَرِ وَالأُنْثَى، وَالصَّغِيرِ وَالْكَبِيرِ مِنَ الْمُسْلِمِينَ، وَأَمَرَ بِهَا أَنْ تُؤَدَّى قَبْلَ خُرُوجِ النَّاسِ إِلَى الصَّلاَةِ"
+			en="Allāh's Messenger (ﷺ) enjoined the payment of one ṣāʿ of dates or one ṣāʿ of barley as Zakāt al-Fiṭr on every Muslim slave or free, male or female, young or old, and he ordered that it be paid before the people went out to offer the ʿĪd prayer. (One ṣāʿ = 3 kilograms approx.)"
+			source="al-Buḫārī, n. 1503 (Ibn ʿUmar); anche Muslim, n. 984"
+		/>
+		<p>
+			La deve chi possiede cibo oltre al fabbisogno suo e della sua famiglia per il giorno e la notte dell’ʿĪd, e la dà anche per chi
+			mantiene.
+		</p>
+		<form class="calc" data-fitr>
+			<label class="field"><span>Persone (tu compreso)</span><input type="number" min="1" step="1" value="1" inputmode="numeric" name="people" /></label>
+			<label class="field">
+				<span>Peso di un ṣāʿ</span>
+				<select name="saa">
+					<option value="3">circa 3 kg (Laǧna al-Dāʾima e Ibn Bāz, per precauzione)</option>
+					<option value="2.04">2,04 kg di buon frumento (Ibn ʿUṯaymīn)</option>
+				</select>
+			</label>
+			<label class="choice"><input type="checkbox" name="fetus" /> Anche per il bambino in grembo (raccomandato, come faceva ʿUṯmān)</label>
+		</form>
+		<div class="zout" data-fitr-out aria-live="polite"></div>
+		<ul class="rules">
+			<li><strong>In cibo, non in denaro.</strong> Si dà con il cibo abituale della gente del luogo (riso, farina, datteri, orzo, uva passa…): è la posizione della maggior parte degli ʿulamāʾ (Mālik, al-Šāfiʿī, Aḥmad) e di Ibn Bāz, Ibn ʿUṯaymīn e della Laǧna al-Dāʾima.</li>
+			<li><strong>Quando:</strong> prima della preghiera dell’ʿĪd (al-Buḫārī 1503); è permesso darla uno o due giorni prima, come faceva Ibn ʿUmar (al-Buḫārī 1511). <span data-fitr-when></span></li>
+			<li><strong>A chi:</strong> ai poveri e ai bisognosi musulmani.</li>
+		</ul>
+		<p class="legend"><span class="approx" title="circa">~</span> = <strong>circa</strong>: la data dell’ʿĪd dipende dall’avvistamento della luna.</p>
+	</section>
+
+	<section id="fidya" class="tool-box" aria-labelledby="h-fidya">
+		<h2 id="h-fidya" class="orn">🍲 Fidya dell’astensione</h2>
+		<p>
+			È per chi non può osservare l’astensione (ṣawm) e non potrà recuperare i giorni: l’anziano che non ne ha più le forze e il malato cronico senza
+			speranza di guarigione. Così spiegò Ibn ʿAbbās il passo coranico di Sūrat al-Baqara, 2:184:
+		</p>
+		<Hadith
+			ar="لَيْسَتْ بِمَنْسُوخَةٍ، هُوَ الشَّيْخُ الْكَبِيرُ وَالْمَرْأَةُ الْكَبِيرَةُ لاَ يَسْتَطِيعَانِ أَنْ يَصُومَا، فَلْيُطْعِمَانِ مَكَانَ كُلِّ يَوْمٍ مِسْكِينًا"
+			en="Ibn ʿAbbās said, ‘This Verse is not abrogated, but it is meant for old men and old women who have no strength to fast, so they should feed one poor person for each day of fasting (instead of fasting).’"
+			source="al-Buḫārī, n. 4505"
+		/>
+		<p>
+			Chi invece potrà recuperare (il malato
+			temporaneo, il viaggiatore, la donna nel ciclo o nel puerperio) recupera i giorni e non dà la fidya.
+		</p>
+		<form class="calc" data-fidya>
+			<label class="field"><span>Giorni di astensione</span><input type="number" min="1" max="30" step="1" value="30" inputmode="numeric" name="days" /></label>
+			<label class="field">
+				<span>Per ogni giorno</span>
+				<select name="kg">
+					<option value="1.5">mezzo ṣāʿ, circa 1,5 kg di cibo (Ibn Bāz, Laǧna al-Dāʾima)</option>
+					<option value="meal">un pasto completo a un povero</option>
+				</select>
+			</label>
+		</form>
+		<div class="zout" data-fidya-out aria-live="polite"></div>
+		<p class="muted small">
+			Anas ibn Mālik, quando divenne anziano, preparava da mangiare e invitava trenta poveri (riportato da al-Buḫārī prima del n. 4505). La fidya si dà
+			in cibo, non in denaro. Per la donna incinta o che allatta ci sono più opinioni tra gli ʿulamāʾ: chiedi a chi ha conoscenza.
+		</p>
+	</section>
+
+	<section id="misure" class="tool-box" aria-labelledby="h-misure">
+		<h2 id="h-misure" class="orn">📏 Misure della Šarīʿa</h2>
+		<form class="calc" data-measure>
+			<label class="field"><span>Quantità</span><input type="number" min="0" step="any" value="1" inputmode="decimal" name="qty" /></label>
+			<label class="field">
+				<span>Unità</span>
+				<select name="unit">
+					<option value="saa">ṣāʿ (frumento)</option>
+					<option value="mudd">mudd (frumento)</option>
+					<option value="wasq">wasq (frumento)</option>
+					<option value="dinar">dīnār (oro)</option>
+					<option value="dirham">dirham (argento)</option>
+				</select>
+			</label>
+			<p class="result" data-measure-out aria-live="polite"></p>
+		</form>
+		<div class="table-wrap">
+			<table class="measures">
+				<thead><tr><th>Misura</th><th>Equivale a</th><th>Uso</th></tr></thead>
+				<tbody>
+					<tr><td>1 ṣāʿ</td><td>4 mudd · 2,04 kg di frumento (Ibn ʿUṯaymīn); circa 3 kg per precauzione (Laǧna al-Dāʾima)</td><td>zakāt al-fiṭr</td></tr>
+					<tr><td>1 mudd</td><td>circa 0,51 kg di frumento</td><td>abluzione del Profeta ﷺ, espiazioni</td></tr>
+					<tr><td>5 awsuq</td><td>300 ṣāʿ · circa 612 kg</td><td>niṣāb di cereali e frutti</td></tr>
+					<tr><td>20 dīnār (miṯqāl)</td><td>85 g d’oro (1 dīnār = 4,25 g)</td><td>niṣāb dell’oro</td></tr>
+					<tr><td>200 dirham (5 awāq)</td><td>595 g d’argento (1 dirham = 2,975 g)</td><td>niṣāb dell’argento</td></tr>
+					<tr><td>Bestiame</td><td>5 cammelli · 30 bovini · 40 ovini o caprini</td><td>niṣāb degli animali</td></tr>
+				</tbody>
+			</table>
+		</div>
+		<Hadith
+			ar="لَيْسَ فِيمَا دُونَ خَمْسِ أَوَاقٍ صَدَقَةٌ، وَلَيْسَ فِيمَا دُونَ خَمْسِ ذَوْدٍ صَدَقَةٌ، وَلَيْسَ فِيمَا دُونَ خَمْسِ أَوْسُقٍ صَدَقَةٌ"
+			en="Allāh's Messenger (ﷺ) said, ‘No Zakāt is due on property mounting to less than five ūqiyyas (of silver), and no Zakāt is due on less than five camels, and there is no Zakāt on less than five wasqs.’ (A wasq equals 60 ṣāʿs; 1 ṣāʿ = 3 kg approx.)"
+			source="al-Buḫārī, n. 1405 (Abū Saʿīd al-Ḫudrī); anche Muslim, n. 979"
+		/>
+		<p class="muted small">
+			I pesi in grammi sono stime degli ʿulamāʾ contemporanei: il ṣāʿ è una misura di volume, quindi il peso cambia secondo l’alimento.
+		</p>
+	</section>
 </BaseLayout>
 
 <script>
@@ -213,7 +358,14 @@ const tools = [
 	dateIn.value = isoLocal(new Date(), place.tz);
 
 	const where = $('[data-where]');
+	const mirror = $<HTMLSelectElement>('[data-city-mirror]');
+	mirror.value = citySel.value;
+	mirror.addEventListener('change', () => {
+		citySel.value = mirror.value;
+		citySel.dispatchEvent(new Event('change'));
+	});
 	citySel.addEventListener('change', () => {
+		mirror.value = citySel.value;
 		if (citySel.value === 'geo') {
 			if (!navigator.geolocation) {
 				where.textContent = 'Il browser non permette di conoscere la posizione.';
@@ -225,7 +377,10 @@ const tools = [
 					place = { name: 'La tua posizione', lat: p.coords.latitude, lng: p.coords.longitude, tz: deviceTz };
 					update();
 				},
-				() => (where.textContent = 'Posizione non disponibile: scegli una città dall’elenco.'),
+				() => {
+					where.textContent = 'Posizione non disponibile: scegli una città dall’elenco.';
+					$('[data-qibla-text]').textContent = where.textContent;
+				},
 				{ enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
 			);
 			return;
@@ -275,7 +430,47 @@ const tools = [
 		);
 		const g = place.lat.toFixed(3) + '°, ' + place.lng.toFixed(3) + '°';
 		where.textContent = `${place.name} · ${g} · fuso ${place.tz}`;
+
+		// Preghiere volontarie: tempo del Ḍuḥā e tempi in cui sono vietate.
+		const nafl: [string, string][] = [
+			['🌤️ Ḍuḥā', `dalle ${time(t.duha)} alle ${time(t.zenith)} (il momento migliore è quando il caldo si fa sentire)`],
+			['⛔ Dopo il Fağr', `dalla preghiera del Fağr fino alle ${time(t.duha)} (il sole si è alzato di una lancia)`],
+			['⛔ Allo zenit', `dalle ${time(t.zenith)} all’inizio dello Ẓuhr (${time(t.dhuhr)})`],
+			['⛔ Dopo l’ʿAṣr', `dalla preghiera dell’ʿAṣr fino al tramonto (${time(t.maghrib)})`],
+		];
+		$('[data-nafl]').replaceChildren(
+			...nafl.map(([a, b]) => {
+				const li = document.createElement('li');
+				const s = document.createElement('strong');
+				s.textContent = a;
+				li.append(s, ' ', b);
+				return li;
+			}),
+		);
+		if (($('[data-month-box]') as HTMLDetailsElement).open) renderMonth();
 	}
+
+	/* Tabella del mese */
+	function renderMonth() {
+		const [y, m] = (dateIn.value || isoLocal(new Date(), place.tz)).split('-').map(Number);
+		const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+		const cols = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
+		const head = document.createElement('thead');
+		head.innerHTML = '<tr><th>Giorno</th><th>Fağr</th><th>Šurūq</th><th>Ẓuhr</th><th>ʿAṣr</th><th>Maġrib</th><th>ʿIšāʾ</th></tr>';
+		const body = document.createElement('tbody');
+		const today = isoLocal(new Date(), place.tz);
+		for (let d = 1; d <= days; d++) {
+			const t = prayerTimes(y, m, d, opts());
+			const tr = document.createElement('tr');
+			if (`${y}-${pad(m)}-${pad(d)}` === today) tr.className = 'is-today';
+			const th = document.createElement('th');
+			th.textContent = new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+			tr.append(th, ...cols.map((k) => Object.assign(document.createElement('td'), { textContent: time(t[k]) })));
+			body.append(tr);
+		}
+		$('[data-month]').replaceChildren(head, body);
+	}
+	$('[data-month-box]').addEventListener('toggle', (e) => (e.target as HTMLDetailsElement).open && renderMonth());
 
 	/* Prossima preghiera, con conto alla rovescia */
 	const nextBox = $('[data-next]');
@@ -332,16 +527,26 @@ const tools = [
 	const gFmt = (d: Date) => d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 	const now = new Date();
 	const todayNoon = noonUTC(now.getFullYear(), now.getMonth() + 1, now.getDate());
-	$('[data-today-h]').textContent = formatHijri(todayNoon) || '—';
+	// Tutte le date dell'Egira sono «circa» (~): l'inizio del mese dipende dall'avvistamento.
+	const approx = () => {
+		const s = document.createElement('span');
+		s.className = 'approx';
+		s.title = 'circa';
+		s.textContent = '~';
+		return s;
+	};
+	const todayH = $('[data-today-h]');
+	todayH.textContent = formatHijri(todayNoon) || '—';
+	todayH.prepend(approx());
 	$('[data-today-g]').textContent = gFmt(todayNoon);
 
 	const EVENTS: [month: number, day: number, title: string, note: string][] = [
-		[9, 1, 'Inizio di Ramaḍān', 'Il mese del digiuno obbligatorio.'],
-		[10, 1, 'ʿĪd al-Fiṭr', 'Festa della rottura del digiuno.'],
+		[9, 1, 'Inizio di Ramaḍān', 'Il mese dell’astensione (ṣawm) obbligatoria.'],
+		[10, 1, 'ʿĪd al-Fiṭr', 'Festa della fine dell’astensione.'],
 		[12, 1, 'Primi dieci giorni di Ḏū l-Ḥiǧǧa', 'Giorni in cui le buone opere sono amate da Allāh più che in altri.'],
-		[12, 9, 'Giorno di ʿArafa', 'Digiuno raccomandato per chi non compie il Ḥaǧǧ.'],
+		[12, 9, 'Giorno di ʿArafa', 'Astensione raccomandata per chi non compie il Ḥaǧǧ.'],
 		[12, 10, 'ʿĪd al-Aḍḥā', 'Festa del sacrificio.'],
-		[1, 10, 'ʿĀšūrāʾ', 'Digiuno raccomandato, insieme al giorno precedente.'],
+		[1, 10, 'ʿĀšūrāʾ', 'Astensione raccomandata, insieme al giorno precedente.'],
 	];
 	const found = new Map<string, { date: Date; title: string; note: string }>();
 	let whiteDays: Date | undefined;
@@ -355,7 +560,7 @@ const tools = [
 	}
 	const evList = $('[data-events]');
 	const items = [...found.values()];
-	if (whiteDays) items.push({ date: whiteDays, title: 'Giorni bianchi (13, 14 e 15 del mese)', note: 'Tre giorni di digiuno raccomandato ogni mese.' });
+	if (whiteDays) items.push({ date: whiteDays, title: 'Giorni bianchi (13, 14 e 15 del mese)', note: 'Tre giorni di astensione raccomandata ogni mese.' });
 	items.sort((a, b) => a.date.getTime() - b.date.getTime());
 	evList.replaceChildren(
 		...items.map((e) => {
@@ -365,9 +570,10 @@ const tools = [
 			const [w1, w2, t1, t2] = li.querySelectorAll('strong, .muted');
 			w1.textContent = formatHijri(e.date);
 			w2.textContent = gFmt(e.date);
+			w2.prepend(approx());
 			t1.textContent = e.title;
 			t2.textContent = e.note;
-			li.querySelector('.in')!.textContent = days === 0 ? 'oggi' : days === 1 ? 'domani' : `tra ${days} giorni`;
+			li.querySelector('.in')!.textContent = days === 0 ? '~ oggi' : days === 1 ? '~ domani' : `~ tra ${days} giorni`;
 			return li;
 		}),
 	);
@@ -378,7 +584,8 @@ const tools = [
 	const convGOut = $('[data-conv-g-out]');
 	const showG = () => {
 		const [y, m, d] = convG.value.split('-').map(Number);
-		convGOut.textContent = y ? `= ${formatHijri(noonUTC(y, m, d))}` : '';
+		convGOut.textContent = '';
+		if (y) convGOut.append('= ', approx(), formatHijri(noonUTC(y, m, d)));
 	};
 	convG.addEventListener('input', showG);
 	showG();
@@ -397,14 +604,15 @@ const tools = [
 		const target = { d: Number(hd.value), m: Number(hm.value), y: Number(hy.value) };
 		if (!th || !target.d || !target.y) return (convHOut.textContent = '');
 		// Stima della distanza in giorni, poi ricerca del giorno esatto attorno alla stima.
-		const approx = ((target.y - th.year) * 354.367 + (target.m - th.month) * 29.53 + (target.d - th.day)) * 86400000;
-		const base = todayNoon.getTime() + approx;
+		const est = ((target.y - th.year) * 354.367 + (target.m - th.month) * 29.53 + (target.d - th.day)) * 86400000;
+		const base = todayNoon.getTime() + est;
 		for (let off = 0; off <= 40; off++) {
 			for (const sgn of [1, -1]) {
 				const d = new Date(base + sgn * off * 86400000);
 				const p = hijriParts(d);
 				if (p && p.day === target.d && p.month === target.m && p.year === target.y) {
-					convHOut.textContent = `= ${gFmt(d)}`;
+					convHOut.textContent = '';
+					convHOut.append('= ', approx(), gFmt(d));
 					return;
 				}
 			}
@@ -450,6 +658,88 @@ const tools = [
 				: 'Il totale non raggiunge il niṣāb: non è dovuta la zakāt.';
 	});
 
+	/* ---------- Zakāt al-fiṭr ---------- */
+	const kg = (n: number) => `${n.toLocaleString('it-IT', { maximumFractionDigits: 2 })} kg`;
+	const fitr = $<HTMLFormElement>('[data-fitr]');
+	const eid = found.get('ʿĪd al-Fiṭr')?.date;
+	if (eid) {
+		const from = new Date(eid.getTime() - 2 * 86400000);
+		const short = (d: Date) => d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+		const when = $('[data-fitr-when]');
+		when.append('Per il prossimo ʿĪd: da ', approx(), short(from), ' fino alla preghiera dell’ʿĪd di ', approx(), short(eid), '.');
+	}
+	const showFitr = () => {
+		const f = new FormData(fitr);
+		const people = Math.max(1, Math.floor(Number(f.get('people')) || 1)) + (f.get('fetus') ? 1 : 0);
+		const saa = Number(f.get('saa')) || 3;
+		const out = $('[data-fitr-out]');
+		out.innerHTML = '<dl><div><dt>Persone</dt><dd></dd></div><div><dt>Per persona</dt><dd></dd></div><div class="due"><dt>Totale da dare</dt><dd></dd></div></dl>';
+		const dd = out.querySelectorAll('dd');
+		dd[0].textContent = String(people);
+		dd[1].textContent = kg(saa);
+		dd[2].textContent = kg(people * saa);
+	};
+	fitr.addEventListener('input', showFitr);
+	showFitr();
+
+	/* ---------- Fidya ---------- */
+	const fidya = $<HTMLFormElement>('[data-fidya]');
+	const showFidya = () => {
+		const f = new FormData(fidya);
+		const days = Math.min(30, Math.max(1, Math.floor(Number(f.get('days')) || 1)));
+		const out = $('[data-fidya-out]');
+		const meal = f.get('kg') === 'meal';
+		out.innerHTML = '<dl><div><dt>Giorni</dt><dd></dd></div><div class="due"><dt>Da dare</dt><dd></dd></div></dl>';
+		const dd = out.querySelectorAll('dd');
+		dd[0].textContent = String(days);
+		dd[1].textContent = meal ? `${days} pasti (un povero per ogni giorno)` : kg(days * 1.5);
+	};
+	fidya.addEventListener('input', showFidya);
+	showFidya();
+
+	/* ---------- Misure ---------- */
+	const measure = $<HTMLFormElement>('[data-measure]');
+	const UNITS: Record<string, [grams: number, text: string]> = {
+		saa: [2040, 'di frumento (circa 3 kg per precauzione secondo la Laǧna al-Dāʾima)'],
+		mudd: [510, 'di frumento'],
+		wasq: [122400, 'di frumento (1 wasq = 60 ṣāʿ)'],
+		dinar: [4.25, 'd’oro'],
+		dirham: [2.975, 'd’argento'],
+	};
+	const showMeasure = () => {
+		const f = new FormData(measure);
+		const q = Math.max(0, Number(String(f.get('qty')).replace(',', '.')) || 0);
+		const [g, txt] = UNITS[String(f.get('unit'))];
+		const tot = q * g;
+		$('[data-measure-out]').textContent = `= ${tot >= 1000 ? kg(tot / 1000) : `${tot.toLocaleString('it-IT', { maximumFractionDigits: 3 })} g`} ${txt}`;
+	};
+	measure.addEventListener('input', showMeasure);
+	showMeasure();
+
+	/* ---------- Schede: si vede solo lo strumento scelto ---------- */
+	const sections = [...document.querySelectorAll<HTMLElement>('.tool-box')];
+	const tabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+	const nav = $('[data-tool-nav]');
+	const pick = $('[data-pick]');
+	function show() {
+		const id = location.hash.slice(1);
+		const target = sections.find((s) => s.id === id);
+		sections.forEach((s) => (s.hidden = s !== target));
+		tabs.forEach((a) => (a.dataset.tab === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+		nav.classList.toggle('compact', !!target);
+		pick.hidden = !!target;
+		if (target) {
+			target.classList.remove('enter');
+			void target.offsetWidth;
+			target.classList.add('enter');
+		}
+	}
+	addEventListener('hashchange', () => {
+		show();
+		nav.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+	});
+	show();
+
 	/* ---------- Avvio ---------- */
 	function update() {
 		renderTimes();
@@ -462,6 +752,144 @@ const tools = [
 </script>
 
 <style>
+	.tool-nav {
+		scroll-margin-top: 6rem;
+	}
+	.tool-nav.compact .jump-tiles {
+		display: flex;
+		gap: 0.5rem;
+		overflow-x: auto;
+		scrollbar-width: thin;
+		padding: 0.25rem 0.1rem 0.6rem;
+		margin-bottom: 0;
+	}
+	.tool-nav.compact li {
+		flex: none;
+	}
+	.tool-nav.compact .tile {
+		flex-direction: row;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.45rem 0.9rem;
+		border-radius: 999px;
+		box-shadow: none;
+	}
+	.tool-nav.compact .emoji {
+		font-size: 1.1rem;
+	}
+	.tool-nav.compact .tile-title {
+		margin: 0;
+		font-size: 0.95rem;
+		white-space: nowrap;
+	}
+	.tool-nav.compact p {
+		display: none;
+	}
+	.tile:has([aria-current='page']) {
+		background: var(--gold);
+		border-color: var(--gold);
+		color: var(--maroon-950);
+	}
+	.pick {
+		text-align: center;
+		margin-top: 1.5rem;
+	}
+	.tool-box[hidden] {
+		display: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.tool-box.enter {
+			animation: tool-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		}
+	}
+	@keyframes tool-in {
+		from {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+	}
+	.approx {
+		color: var(--gold);
+		font-weight: 700;
+		margin-inline-end: 0.15em;
+		text-decoration: underline dotted;
+		text-underline-offset: 0.2em;
+		cursor: help;
+	}
+	.legend {
+		font-size: 0.88rem;
+		color: var(--muted);
+		margin: 0.6rem 0 0;
+		padding-top: 0.5rem;
+		border-top: 1px dashed var(--border);
+	}
+	.nafl,
+	.rules {
+		display: grid;
+		gap: 0.4rem;
+		padding-inline-start: 1.2rem;
+	}
+	.nafl {
+		list-style: none;
+		padding: 0;
+	}
+	.nafl :global(li) {
+		padding: 0.5rem 0.8rem;
+		border-radius: var(--radius);
+		background: var(--bg);
+		border: 1px solid var(--border);
+	}
+	.month {
+		margin-top: 1rem;
+	}
+	.month summary {
+		cursor: pointer;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.table-wrap {
+		overflow-x: auto;
+	}
+	.month table,
+	.measures {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.92rem;
+		margin-top: 0.75rem;
+	}
+	.month :global(th),
+	.month :global(td),
+	.measures th,
+	.measures td {
+		border: 1px solid var(--border);
+		padding: 0.35rem 0.5rem;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.measures td {
+		white-space: normal;
+		text-align: start;
+	}
+	.month :global(tr.is-today) {
+		background: rgb(192 138 62 / 0.18);
+		font-weight: 700;
+	}
+	.calc {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1rem;
+		align-items: end;
+	}
+	.calc > .field {
+		flex: 1 1 14rem;
+	}
+	.choice {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+		flex: 1 1 100%;
+	}
 	.jump-tiles {
 		margin-bottom: 1rem;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));

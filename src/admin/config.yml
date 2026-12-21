@@ -3,7 +3,7 @@
 # (fine-grained, solo questo repository, permesso "Contents: Read and write").
 backend:
   name: github
-  repo: stevemaster478/scriptorium
+  repo: abuwaraqah/abuwaraqah.github.io
   branch: master
   commit_messages:
     create: 'Nuovo articolo: {{slug}}'
@@ -15,7 +15,7 @@ backend:
 # I file caricati (immagini, video, audio, PDF, documenti…) finiscono qui.
 media_folder: public/media
 # Percorso pubblico dei file: il sito aggiunge da solo l'eventuale percorso base,
-# quindi funziona sia su stevemaster478.github.io/scriptorium sia su un dominio proprio.
+# quindi funziona sia su abuwaraqah.github.io sia su un dominio proprio.
 public_folder: /media
 
 # Indirizzo del sito: inserito automaticamente durante la build (vedi src/pages/admin/config.yml.ts).

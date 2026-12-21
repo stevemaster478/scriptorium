@@ -2,8 +2,8 @@
 
 Blog statico realizzato con [Astro](https://astro.build), pubblicato su GitHub Pages tramite GitHub Actions.
 
-- Sito: https://stevemaster478.github.io/scriptorium/
-- Pannello di scrittura: https://stevemaster478.github.io/scriptorium/admin/
+- Sito: https://abuwaraqah.github.io/
+- Pannello di scrittura: https://abuwaraqah.github.io/admin/
 
 ## Primo deploy
 
@@ -38,10 +38,10 @@ description: Riassunto breve
 pubDate: 2026-12-21
 category: aqida          # aqida, manhag, tafsir, hadith, fiqh, sira, tarih (Tārīḫ), luga, fawaid, varie
 tags: [Tawḥīd]           # argomenti: compaiono come etichette e in /argomenti/
-heroImage: /scriptorium/media/copertina.jpg   # facoltativo
+heroImage: /media/copertina.jpg   # facoltativo
 draft: false
 attachments:
-  - file: /scriptorium/media/lezione-1.mp3
+  - file: /media/lezione-1.mp3
     title: Lezione 1
 ---
 
@@ -53,7 +53,7 @@ I file vanno in `public/media/`. Nei file `.mdx` puoi usare questi componenti ne
 ```mdx
 <Quran sura="al-Baqara" ref="2:255" ar="…testo arabo…" en="…trad. al-Hilālī & Muḥsin Ḫān (facoltativa)…" />
 <Hadith source="Ṣaḥīḥ al-Buḫārī, n. 1" ar="…testo arabo…" en="…trad. Muḥsin Ḫān (facoltativa)…" />
-<Attachment file="/scriptorium/media/x.pdf" title="…" />
+<Attachment file="/media/x.pdf" title="…" />
 ```
 
 I passi coranici e i detti profetici non si traducono in italiano: solo testo arabo ed eventualmente la traduzione inglese dei significati di al-Hilālī e Muḥsin Ḫān.
@@ -107,7 +107,7 @@ Per ʿayn usa `ʿ` (U+02BF), per hamza `ʾ` (U+02BE).
 | Comando | Azione |
 | --- | --- |
 | `pnpm install` | Installa le dipendenze |
-| `pnpm dev` | Server di sviluppo su `http://localhost:4321/scriptorium/` (mostra anche le bozze) |
+| `pnpm dev` | Server di sviluppo su `http://localhost:4321/` (mostra anche le bozze) |
 | `pnpm build` | Build di produzione in `dist/` |
 | `pnpm preview` | Anteprima della build (con la CSP attiva) |
 
@@ -119,8 +119,8 @@ pannello (`src/admin/config.yml`) vengono presi da GitHub Pages durante la build
 1. Acquista il dominio presso un registrar (es. Cloudflare Registrar, Porkbun, Namecheap).
 2. Nei DNS del dominio crea quattro record `A` per `@` verso `185.199.108.153`, `185.199.109.153`,
    `185.199.110.153`, `185.199.111.153` (e, se vuoi, i record `AAAA` indicati da GitHub), più un `CNAME`
-   per `www` verso `stevemaster478.github.io`.
+   per `www` verso `abuwaraqah.github.io`.
 3. Su GitHub: **Settings → Pages → Custom domain** → `abuwaraqah.io` → **Save**; quando il controllo DNS
    è verde, attiva **Enforce HTTPS**.
 4. Rilancia il deploy (**Actions → Deploy su GitHub Pages → Run workflow**). Il vecchio indirizzo
-   `stevemaster478.github.io/scriptorium/` reindirizzerà da solo al nuovo dominio.
+   `abuwaraqah.github.io/` reindirizzerà da solo al nuovo dominio.

@@ -653,8 +653,14 @@ a.tile:hover .emoji,
 	font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
 }
 
-/* Citazioni arabe in linea (detti profetici brevi, passi coranici nel testo) */
-.ar-inline {
+/* Testo arabo dentro gli articoli: sempre su una riga propria, mai attaccato
+   alle lettere latine (detti profetici brevi, passi coranici, termini). */
+.ar-inline,
+.prose span[lang='ar'] {
+	display: block;
+	margin: 0.35em 0;
+	text-align: start;
+	direction: rtl;
 	font-family: var(--font-amiri), serif;
 	font-size: 1.18em;
 	line-height: 1.6;

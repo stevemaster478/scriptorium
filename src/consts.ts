@@ -10,7 +10,7 @@ export const SITE_DESCRIPTION =
 export const BASMALA = 'بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
 
 // Repository GitHub (usato per il pannello di amministrazione e per security.txt).
-export const GITHUB_REPO = 'stevemaster478/scriptorium';
+export const GITHUB_REPO = 'abuwaraqah/abuwaraqah.github.io';
 
 // ⚠️ Necessario per l'informativa privacy (GDPR, art. 13): un indirizzo
 // e-mail a cui i visitatori possano scrivere per esercitare i loro diritti.
