@@ -1,0 +1,50 @@
+---
+import PostCard from '../../components/PostCard.astro';
+import { CATEGORIES, type CategoryKey } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return (Object.keys(CATEGORIES) as CategoryKey[]).map((category) => ({
+		params: { category },
+		props: { category, posts: posts.filter((p) => p.data.category === category) },
+	}));
+}
+
+interface Props {
+	category: CategoryKey;
+	posts: Post[];
+}
+
+const { category, posts } = Astro.props;
+const c = CATEGORIES[category];
+---
+
+<BaseLayout title={c.label} description={`Articoli nella categoria ${c.label}.`} wide>
+	<p class="ar" lang="ar" dir="rtl">{c.ar}</p>
+	<h1>{c.label}</h1>
+	{
+		posts.length ? (
+			<div class="grid">
+				{posts.map((post) => (
+					<PostCard post={post} />
+				))}
+			</div>
+		) : (
+			<p class="muted">Ancora nessun articolo in questa categoria.</p>
+		)
+	}
+</BaseLayout>
+
+<style>
+	.ar {
+		color: var(--gold);
+		margin: 0;
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+		gap: 1.5rem;
+	}
+</style>

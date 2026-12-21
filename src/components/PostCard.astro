@@ -1,0 +1,82 @@
+---
+import { CATEGORIES } from '../consts';
+import type { Post } from '../lib/posts';
+import { formatDate, url } from '../lib/url';
+
+interface Props {
+	post: Post;
+}
+
+const { post } = Astro.props;
+const { title, titleAr, description, pubDate, category, heroImage, draft, attachments } = post.data;
+const cat = CATEGORIES[category];
+---
+
+<article class="card">
+	{heroImage && <img src={url(heroImage)} alt="" loading="lazy" decoding="async" />}
+	<div class="body">
+		<p class="meta">
+			<a class="badge" href={url(`/categorie/${category}/`)}>{cat.label}</a>
+			<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+			{draft && <span class="badge draft">Bozza</span>}
+		</p>
+		{titleAr && <p class="title-ar" lang="ar" dir="rtl">{titleAr}</p>}
+		<h2><a href={url(`/blog/${post.id}/`)}>{title}</a></h2>
+		<p class="desc">{description}</p>
+		{attachments.length > 0 && <p class="muted att">📎 {attachments.length} allegat{attachments.length === 1 ? 'o' : 'i'}</p>}
+	</div>
+</article>
+
+<style>
+	.card {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		overflow: hidden;
+		box-shadow: var(--shadow);
+		display: flex;
+		flex-direction: column;
+	}
+	img {
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		width: 100%;
+	}
+	.body {
+		padding: 1.1rem 1.3rem 1.3rem;
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0 0 0.5rem;
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+	.draft {
+		background: var(--gold);
+		color: var(--maroon-950);
+	}
+	.title-ar {
+		margin: 0;
+		color: var(--gold);
+	}
+	h2 {
+		margin: 0 0 0.4rem;
+		font-size: 1.6rem;
+	}
+	h2 a {
+		text-decoration: none;
+	}
+	h2 a:hover {
+		text-decoration: underline;
+	}
+	.desc {
+		margin: 0;
+	}
+	.att {
+		margin: 0.5rem 0 0;
+		font-size: 0.85rem;
+	}
+</style>

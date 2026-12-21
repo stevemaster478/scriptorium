@@ -1,0 +1,80 @@
+---
+import { AUTHOR, CONTACT_EMAIL, LEGAL_UPDATED } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, url } from '../lib/url';
+---
+
+<BaseLayout title="Informativa sulla privacy" description="Come questo sito tratta i dati personali dei visitatori (art. 13 GDPR).">
+	<article class="prose">
+		<h1>Informativa sulla privacy</h1>
+		<p class="muted">Ai sensi dell'art. 13 del Regolamento (UE) 2016/679 («GDPR») · Ultimo aggiornamento: {formatDate(LEGAL_UPDATED)}</p>
+
+		<h2>In breve</h2>
+		<ul>
+			<li>Il sito <strong>non usa cookie</strong>, né analisi statistiche, pubblicità, pulsanti social o altri strumenti di tracciamento.</li>
+			<li>Non ci sono moduli, commenti o registrazioni: il sito non raccoglie dati che tu inserisci.</li>
+			<li>Caratteri tipografici, immagini, audio, video e documenti sono serviti dal sito stesso, senza connessioni a servizi di terzi.</li>
+			<li>L'unico trattamento è quello tecnico svolto dal fornitore di hosting (GitHub) per consegnare le pagine e proteggere il servizio.</li>
+		</ul>
+
+		<h2>Titolare del trattamento</h2>
+		<p>
+			{AUTHOR}{
+				CONTACT_EMAIL ? (
+					<>
+						, contattabile all'indirizzo <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+					</>
+				) : (
+					<>. Per contatti puoi usare la sezione «Issues» del <a href="https://github.com/stevemaster478/scriptorium/issues">repository del sito</a>.</>
+				)
+			}
+		</p>
+
+		<h2>Dati trattati durante la navigazione</h2>
+		<p>
+			Il sito è ospitato su <strong>GitHub Pages</strong>, servizio di GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA).
+			Quando visiti una pagina, il tuo browser invia automaticamente alcuni dati tecnici necessari alla comunicazione via Internet, tra cui
+			l'<strong>indirizzo IP</strong>, data e ora della richiesta, la pagina richiesta e il tipo di browser. GitHub registra questi dati nei
+			propri log di sistema per garantire la sicurezza e il funzionamento del servizio (ad esempio contro attacchi informatici).
+		</p>
+		<ul>
+			<li><strong>Finalità:</strong> fornire il sito e garantirne la sicurezza.</li>
+			<li><strong>Base giuridica:</strong> legittimo interesse a rendere disponibile un sito sicuro e funzionante (art. 6, par. 1, lett. f GDPR).</li>
+			<li><strong>Conservazione:</strong> secondo le politiche di GitHub; il titolare non ha accesso a questi log e non li usa per identificare i visitatori.</li>
+			<li>
+				<strong>Trasferimento extra UE:</strong> GitHub può trattare i dati negli Stati Uniti. GitHub (gruppo Microsoft) aderisce
+				all'<em>EU-U.S. Data Privacy Framework</em>, riconosciuto adeguato dalla Commissione europea con decisione del 10 luglio 2023
+				(art. 45 GDPR), e adotta le clausole contrattuali tipo della Commissione.
+			</li>
+		</ul>
+		<p>
+			Maggiori informazioni: <a href="https://docs.github.com/it/site-policy/privacy-policies/github-general-privacy-statement">Informativa sulla privacy di GitHub</a>.
+		</p>
+
+		<h2>Link esterni e feed RSS</h2>
+		<p>
+			Gli articoli possono contenere link a siti esterni: aprendoli si applicano le informative di quei siti. Il feed RSS è un file statico
+			e non comporta trattamenti ulteriori.
+		</p>
+
+		<h2>I tuoi diritti</h2>
+		<p>
+			Hai diritto di chiedere l'accesso ai tuoi dati, la rettifica, la cancellazione, la limitazione del trattamento e di opporti al
+			trattamento (artt. 15–21 GDPR), contattando il titolare ai recapiti indicati sopra. Poiché il titolare non conserva dati personali dei
+			visitatori, per i log tecnici è possibile rivolgersi anche direttamente a GitHub.
+		</p>
+		<p>
+			Hai inoltre il diritto di proporre reclamo all'autorità di controllo: in Italia il
+			<a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a> (art. 77 GDPR), o l'autorità del Paese UE in cui risiedi.
+		</p>
+
+		<h2>Minori</h2>
+		<p>Il sito non raccoglie consapevolmente dati di alcun utente, minori inclusi.</p>
+
+		<h2>Modifiche</h2>
+		<p>
+			Eventuali modifiche a questa informativa saranno pubblicate su questa pagina, con la data di aggiornamento. Vedi anche la
+			<a href={url('/cookie/')}>cookie policy</a>.
+		</p>
+	</article>
+</BaseLayout>

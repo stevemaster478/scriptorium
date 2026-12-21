@@ -1,0 +1,148 @@
+---
+// Mostra un allegato con anteprima adatta al tipo di file, più i pulsanti
+// "Apri" e "Scarica". Utilizzabile anche dentro i post .mdx:
+//   <Attachment file="/media/lezione.mp3" title="Lezione 1" />
+import { KIND_LABEL, extension, fileName, fileSize, kindOf, mimeOf } from '../lib/media';
+import { url } from '../lib/url';
+
+interface Props {
+	file: string;
+	title?: string;
+	description?: string;
+}
+
+const { file, title, description } = Astro.props;
+const href = url(file);
+const kind = kindOf(file);
+const name = fileName(file);
+const size = fileSize(file);
+const mime = mimeOf(file);
+const label = title ?? name;
+const ext = extension(file).toUpperCase();
+const meta = [KIND_LABEL[kind], ext !== KIND_LABEL[kind] ? ext : '', size].filter(Boolean).join(' · ');
+---
+
+<figure class:list={['attachment', `attachment--${kind}`]}>
+	<div class="preview">
+		{
+			kind === 'image' && (
+				<a href={href} target="_blank" rel="noopener">
+					<img src={href} alt={description ?? label} loading="lazy" decoding="async" />
+				</a>
+			)
+		}
+		{
+			kind === 'video' && (
+				<video controls preload="metadata" playsinline>
+					<source src={href} type={mime} />
+					Il tuo browser non riproduce questo video: <a href={href} download>scaricalo</a>.
+				</video>
+			)
+		}
+		{
+			kind === 'audio' && (
+				<audio controls preload="metadata">
+					<source src={href} type={mime} />
+					Il tuo browser non riproduce questo audio: <a href={href} download>scaricalo</a>.
+				</audio>
+			)
+		}
+		{kind === 'pdf' && <iframe src={href} title={`Anteprima: ${label}`} loading="lazy" />}
+		{
+			!['image', 'video', 'audio', 'pdf'].includes(kind) && (
+				<div class="icon" aria-hidden="true">
+					{extension(file).toUpperCase() || 'FILE'}
+				</div>
+			)
+		}
+	</div>
+	<figcaption>
+		<div class="info">
+			<strong>{label}</strong>
+			{description && <span class="desc">{description}</span>}
+			<span class="meta muted">{meta}</span>
+		</div>
+		<div class="actions">
+			<a class="btn" href={href} target="_blank" rel="noopener">Apri</a>
+			<a class="btn" href={href} download={name}>Scarica</a>
+		</div>
+	</figcaption>
+</figure>
+
+<style>
+	.attachment {
+		margin: 1.5rem 0;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		overflow: hidden;
+		box-shadow: var(--shadow);
+	}
+	.preview {
+		background: var(--maroon-950);
+		display: flex;
+		justify-content: center;
+	}
+	.preview img {
+		display: block;
+		max-height: 32rem;
+		width: auto;
+		margin-inline: auto;
+	}
+	video {
+		width: 100%;
+		max-height: 32rem;
+		display: block;
+	}
+	.attachment--audio .preview,
+	.attachment--text .preview,
+	.attachment--document .preview,
+	.attachment--archive .preview,
+	.attachment--other .preview {
+		background: linear-gradient(135deg, var(--maroon-700), var(--maroon-950));
+		padding: 1.25rem;
+	}
+	audio {
+		width: 100%;
+	}
+	iframe {
+		width: 100%;
+		height: 70vh;
+		min-height: 24rem;
+		border: 0;
+		background: #fff;
+	}
+	.icon {
+		font-family: ui-monospace, Consolas, monospace;
+		font-weight: 700;
+		color: var(--gold-light);
+		border: 2px solid var(--gold);
+		border-radius: 6px;
+		padding: 1rem 1.25rem;
+		letter-spacing: 0.05em;
+	}
+	figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1rem;
+		padding: 0.9rem 1.1rem;
+	}
+	.info {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.desc {
+		font-size: 0.95rem;
+	}
+	.meta {
+		font-size: 0.85rem;
+	}
+	.actions {
+		display: flex;
+		gap: 0.5rem;
+	}
+</style>

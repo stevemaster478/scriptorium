@@ -1,59 +1,120 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { Image } from 'astro:assets';
+import Calligrafia from '../assets/calligrafia.jpg';
+import PostCard from '../components/PostCard.astro';
+import { AUTHOR, AUTHOR_AR, BASMALA, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../lib/posts';
+import { url } from '../lib/url';
+
+const posts = (await getPosts()).slice(0, 6);
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} wide>
+	<section class="hero" slot="hero">
+		<p class="basmala" lang="ar" dir="rtl">{BASMALA}</p>
+		<Image
+			src={Calligrafia}
+			alt={`Calligrafia araba: ${AUTHOR_AR} (${AUTHOR})`}
+			widths={[480, 800, 1200]}
+			sizes="(max-width: 40rem) 100vw, 36rem"
+			loading="eager"
+			fetchpriority="high"
+			class="calligrafia"
+		/>
+		<h1>{AUTHOR}</h1>
+		<p class="lead">{SITE_DESCRIPTION}</p>
+		<blockquote class="ayah">
+			<p lang="ar" dir="rtl">
+				وَٱلسَّـٰبِقُونَ ٱلْأَوَّلُونَ مِنَ ٱلْمُهَـٰجِرِينَ وَٱلْأَنصَارِ وَٱلَّذِينَ ٱتَّبَعُوهُم بِإِحْسَـٰنٍ رَّضِىَ ٱللَّهُ عَنْهُمْ وَرَضُوا۟ عَنْهُ …
 			</p>
 			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
+				«I primi precursori tra gli emigrati (al-muhāǧirūn) e gli ausiliari (al-anṣār), e coloro che li hanno
+				seguiti nel bene: Allāh è soddisfatto di loro ed essi sono soddisfatti di Lui…»
 			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+			<footer class="muted">— Sūrat al-Tawba, 9:100 (traduzione del significato)</footer>
+		</blockquote>
+	</section>
+
+	<section aria-labelledby="ultimi">
+		<div class="section-head">
+			<h2 id="ultimi">Ultimi articoli</h2>
+			<a class="btn" href={url('/blog/')}>Tutti gli articoli →</a>
+		</div>
+		{
+			posts.length ? (
+				<div class="grid">
+					{posts.map((post) => (
+						<PostCard post={post} />
+					))}
+				</div>
+			) : (
+				<p class="muted">Nessun articolo pubblicato, per ora. In šāʾa Allāh a breve.</p>
+			)
+		}
+	</section>
+</BaseLayout>
+
+<style>
+	.hero {
+		text-align: center;
+		padding: 2.5rem 1rem 3rem;
+		background: radial-gradient(ellipse at center, var(--maroon-500) 0%, var(--maroon-900) 60%, var(--maroon-950) 100%);
+		color: var(--parchment);
+	}
+	.basmala {
+		color: var(--gold-light);
+		margin: 0 0 1rem;
+		font-size: 1.9rem;
+	}
+	.hero :global(.calligrafia) {
+		width: min(36rem, 100%);
+		height: auto;
+		border-radius: 50%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		box-shadow: 0 0 0 3px var(--gold), 0 20px 60px rgb(0 0 0 / 0.5);
+	}
+	h1 {
+		color: var(--parchment);
+		margin: 1.75rem 0 0.25rem;
+	}
+	.lead {
+		max-width: 40rem;
+		margin: 0 auto;
+		font-size: 1.15rem;
+		opacity: 0.92;
+	}
+	.ayah {
+		max-width: 42rem;
+		margin: 2rem auto 0;
+		background: rgb(0 0 0 / 0.22);
+		border: 1px solid rgb(224 180 106 / 0.4);
+		border-radius: var(--radius);
+		color: var(--parchment);
+	}
+	.ayah p[lang='ar'] {
+		color: var(--gold-light);
+		margin: 0 0 0.5rem;
+	}
+	.ayah p {
+		margin: 0 0 0.5rem;
+	}
+	.ayah .muted {
+		color: var(--gold-light);
+		opacity: 0.8;
+		font-size: 0.9rem;
+	}
+	.section-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+		gap: 1.5rem;
+	}
+</style>

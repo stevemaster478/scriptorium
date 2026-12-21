@@ -1,0 +1,4 @@
+Contact: https://github.com/stevemaster478/scriptorium/security/advisories/new
+Expires: 2027-12-31T23:00:00.000Z
+Preferred-Languages: it, en, ar
+Policy: https://stevemaster478.github.io/scriptorium/note-legali/

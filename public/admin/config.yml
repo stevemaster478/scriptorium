@@ -1,0 +1,70 @@
+# Configurazione del pannello di scrittura (Sveltia CMS, compatibile Decap CMS).
+# Accesso: "Accedi con token" usando un Personal Access Token GitHub
+# (fine-grained, solo questo repository, permesso "Contents: Read and write").
+backend:
+  name: github
+  repo: stevemaster478/scriptorium
+  branch: master
+  commit_messages:
+    create: 'Nuovo articolo: {{slug}}'
+    update: 'Aggiorna articolo: {{slug}}'
+    delete: 'Elimina articolo: {{slug}}'
+    uploadMedia: 'Carica file: {{path}}'
+    deleteMedia: 'Elimina file: {{path}}'
+
+# I file caricati (immagini, video, audio, PDF, documenti…) finiscono qui.
+media_folder: public/media
+# Percorso pubblico (include il nome del repository, perché il sito è su
+# https://stevemaster478.github.io/scriptorium/). Con un dominio personalizzato: /media
+public_folder: /scriptorium/media
+
+site_url: https://stevemaster478.github.io/scriptorium/
+locale: it
+
+collections:
+  - name: blog
+    label: Articoli
+    label_singular: Articolo
+    folder: src/content/blog
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    summary: '{{title}} — {{pubDate}}'
+    sortable_fields: [pubDate, title]
+    preview_path: 'blog/{{slug}}/'
+    fields:
+      - { label: Titolo, name: title, widget: string }
+      - { label: Titolo in arabo, name: titleAr, widget: string, required: false }
+      - { label: Descrizione breve, name: description, widget: text, hint: 'Usata nelle anteprime e dai motori di ricerca.' }
+      - { label: Data di pubblicazione, name: pubDate, widget: datetime, format: 'YYYY-MM-DD', time_format: false }
+      - { label: Data di aggiornamento, name: updatedDate, widget: datetime, format: 'YYYY-MM-DD', time_format: false, required: false }
+      - label: Categoria
+        name: category
+        widget: select
+        default: varie
+        options:
+          - { label: 'ʿAqīda', value: aqida }
+          - { label: 'Manhaǧ', value: manhag }
+          - { label: 'Tafsīr', value: tafsir }
+          - { label: 'Ḥadīṯ', value: hadith }
+          - { label: 'Fiqh', value: fiqh }
+          - { label: 'Sīra', value: sira }
+          - { label: 'Taʾrīḫ', value: tarih }
+          - { label: 'Luġa', value: luga }
+          - { label: 'Fawāʾid', value: fawaid }
+          - { label: 'Varie', value: varie }
+      - { label: Argomenti (tag), name: tags, widget: list, required: false }
+      - { label: Immagine di copertina, name: heroImage, widget: image, required: false }
+      - { label: Bozza (non pubblicare), name: draft, widget: boolean, default: false }
+      - label: Allegati
+        name: attachments
+        widget: list
+        required: false
+        hint: 'Qualsiasi file: immagini, video, audio, PDF, documenti, archivi. Limite GitHub: 100 MB per file.'
+        fields:
+          - { label: File, name: file, widget: file }
+          - { label: Titolo, name: title, widget: string, required: false }
+          - { label: Descrizione, name: description, widget: text, required: false }
+      - { label: Testo, name: body, widget: markdown }

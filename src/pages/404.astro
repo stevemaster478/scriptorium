@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Pagina non trovata" description="La pagina richiesta non esiste." noindex>
+	<div class="prose center">
+		<p class="ar" lang="ar" dir="rtl">قَدَّرَ ٱللَّهُ وَمَا شَاءَ فَعَلَ</p>
+		<h1>Pagina non trovata</h1>
+		<p>La pagina che cerchi non esiste o è stata spostata.</p>
+		<p><a class="btn" href={url('/')}>Torna alla home</a></p>
+	</div>
+</BaseLayout>
+
+<style>
+	.center,
+	.center p,
+	.center h1 {
+		text-align: center;
+	}
+	.ar {
+		color: var(--gold);
+	}
+</style>

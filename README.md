@@ -1,63 +1,90 @@
-# Astro Starter Kit: Blog
+# Abū Waraqah Nawfal al-Maġribī — blog
 
-```sh
-pnpm create astro@latest -- --template blog
+Blog statico realizzato con [Astro](https://astro.build), pubblicato su GitHub Pages tramite GitHub Actions.
+
+- Sito: https://stevemaster478.github.io/scriptorium/
+- Pannello di scrittura: https://stevemaster478.github.io/scriptorium/admin/
+
+## Primo deploy
+
+1. Su GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Fai push su `master`: il workflow `.github/workflows/deploy.yml` compila e pubblica il sito.
+   Ogni push successivo (anche dal pannello) ripubblica il sito in 1–2 minuti.
+
+> GitHub Pages gratuito richiede un repository **pubblico**.
+
+## Scrivere articoli
+
+### Dal pannello (consigliato)
+
+1. Crea un token: GitHub → Settings → Developer settings → **Fine-grained tokens** → *Generate new token*
+   - Repository access: *Only select repositories* → `scriptorium`
+   - Permissions: **Contents: Read and write**
+2. Apri `/admin/`, scegli **Accedi con Token di Accesso** e incolla il token.
+   Il token resta solo nel tuo browser. Chi non ha accesso in scrittura al repository non può pubblicare: i visitatori possono solo leggere.
+3. Crea l'articolo, carica gli allegati e salva: il pannello fa un commit e il sito si aggiorna da solo.
+
+Su Chrome/Edge puoi anche lavorare offline con **Lavora con Repository Locale** (poi fai commit e push).
+
+### A mano
+
+Crea un file `.md` (o `.mdx`) in `src/content/blog/`:
+
+```md
+---
+title: Titolo
+titleAr: العنوان        # facoltativo
+description: Riassunto breve
+pubDate: 2026-12-21
+category: aqida          # aqida, manhag, tafsir, hadith, fiqh, sira, tarih, luga, fawaid, varie
+tags: [tawḥīd]
+heroImage: /scriptorium/media/copertina.jpg   # facoltativo
+draft: false
+attachments:
+  - file: /scriptorium/media/lezione-1.mp3
+    title: Lezione 1
+---
+
+Testo dell'articolo…
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+I file vanno in `public/media/`. Nei file `.mdx` puoi inserire un allegato nel testo con `<Attachment file="/scriptorium/media/x.pdf" title="…" />`.
 
-Features:
+## Allegati supportati
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
+| Tipo | Estensioni | Visualizzazione |
+| --- | --- | --- |
+| Immagini | jpg, png, webp, avif, gif, svg… | anteprima, apri a tutta pagina, scarica |
+| Video | mp4, webm, ogv, mov | lettore integrato, scarica |
+| Audio | mp3, ogg, opus, m4a, wav, flac… | lettore integrato, scarica |
+| PDF | pdf | sfogliabile nella pagina, scarica |
+| Altro | docx, xlsx, epub, zip, txt… | scheda con apri/scarica |
 
-## 🚀 Project Structure
+Limiti di GitHub: 100 MB per file, circa 1 GB per l'intero sito. Per audio/video lunghi conviene comprimere (es. MP3 64–96 kbps).
 
-Inside of your Astro project, you'll see the following folders and files:
+## Privacy, cookie e sicurezza (UE)
 
-```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
-```
+- Nessun cookie, nessun tracciamento, nessuna risorsa di terzi: i font sono scaricati in fase di build e serviti dal sito.
+  Per questo non serve un banner cookie (Direttiva ePrivacy art. 5.3, Linee guida del Garante 2021).
+- Pagine `/privacy/` (art. 13 GDPR), `/cookie/` e `/note-legali/`.
+- Content Security Policy restrittiva (`security.csp` di Astro), `referrer` policy, `security.txt`, HTTPS forzato da GitHub Pages.
+- **Da completare:** imposta `CONTACT_EMAIL` in `src/consts.ts` con un indirizzo pubblico per le richieste privacy.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Traslitterazione
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+I termini arabi seguono la norma DIN 31635 (ā ī ū ṯ ǧ ḥ ḫ ḏ š ṣ ḍ ṭ ẓ ʿ ġ ʾ; articolo sempre `al-`; tāʾ marbūṭa `-a`/`-at`).
+Per ʿayn usa `ʿ` (U+02BF), per hamza `ʾ` (U+02BE).
 
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
+## Comandi
 
-Any static assets, like images, can be placed in the `public/` directory.
+| Comando | Azione |
+| --- | --- |
+| `pnpm install` | Installa le dipendenze |
+| `pnpm dev` | Server di sviluppo su `http://localhost:4321/scriptorium/` (mostra anche le bozze) |
+| `pnpm build` | Build di produzione in `dist/` |
+| `pnpm preview` | Anteprima della build (con la CSP attiva) |
 
-## 🧞 Commands
+## Dominio personalizzato
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+Se in futuro usi un tuo dominio, in `public/admin/config.yml` cambia `public_folder` in `/media` e `site_url`;
+il workflow imposta automaticamente indirizzo e percorso base.

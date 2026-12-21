@@ -1,0 +1,28 @@
+---
+import { AUTHOR, AUTHOR_AR } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Chi sono" description={`Chi è ${AUTHOR} e cosa troverai in questo blog.`}>
+	<article class="prose">
+		<p class="ar" lang="ar" dir="rtl">{AUTHOR_AR}</p>
+		<h1>Chi sono</h1>
+		<p>
+			Al-salāmu ʿalaykum wa-raḥmatu llāhi wa-barakātuh. Sono {AUTHOR}. In questo spazio condivido ciò che apprendo dai libri dei sapienti
+			e dalle lezioni, attenendomi al Qurʾān e alla Sunna secondo la comprensione dei Compagni e di coloro che li hanno seguiti nel bene.
+		</p>
+		<p class="muted">(Modifica questo testo in <code>src/pages/chi-sono.astro</code>.)</p>
+		<blockquote>
+			<p lang="ar" dir="rtl">مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ</p>
+			<p>«A chi Allāh vuole del bene, concede la comprensione della religione.» (al-Buḫārī, n. 71)</p>
+		</blockquote>
+	</article>
+</BaseLayout>
+
+<style>
+	.ar {
+		color: var(--gold);
+		margin: 0;
+		font-size: 1.8rem;
+	}
+</style>

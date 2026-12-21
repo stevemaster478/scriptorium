@@ -1,0 +1,35 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	image?: string;
+	type?: 'website' | 'article';
+	noindex?: boolean;
+	wide?: boolean;
+}
+
+const { wide = false, ...head } = Astro.props;
+---
+
+<!doctype html>
+<html lang="it" dir="ltr">
+	<head>
+		<BaseHead {...head} />
+		<slot name="head" />
+	</head>
+	<body>
+		<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+		<Header />
+		<main id="contenuto">
+			<slot name="hero" />
+			<div class:list={['container', 'page', { wide }]}>
+				<slot />
+			</div>
+		</main>
+		<Footer />
+	</body>
+</html>
