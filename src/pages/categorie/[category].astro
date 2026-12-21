@@ -1,4 +1,5 @@
 ---
+import FollowFeed from '../../components/FollowFeed.astro';
 import PostCard from '../../components/PostCard.astro';
 import { CATEGORIES, type CategoryKey } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -21,9 +22,10 @@ const { category, posts } = Astro.props;
 const c = CATEGORIES[category];
 ---
 
-<BaseLayout title={c.label} description={`Articoli nella categoria ${c.label}.`} wide>
+<BaseLayout title={c.label} description={`Articoli nella categoria ${c.label}.`} wide feeds={[{ title: c.label, href: `/categorie/${category}/rss.xml` }]}>
 	<p class="ar" lang="ar" dir="rtl">{c.ar}</p>
 	<h1>{c.label}</h1>
+	<FollowFeed feed={`/categorie/${category}/rss.xml`} label={`solo ${c.label}`} />
 	{
 		posts.length ? (
 			<div class="grid">

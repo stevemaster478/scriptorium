@@ -323,3 +323,80 @@ export function obsidianAttachments() {
 		},
 	};
 }
+
+/* ---------------------------------------------------------------- glossario */
+
+const GLOSSARY_FILE = join(CONTENT, 'appunti', 'glossario.md');
+const glossSlug = (s) =>
+	'g-' +
+	s
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f\u02be\u02bf]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+
+/** Termini del glossario: righe «- **Termine** …» (anche «A / B»). */
+function glossaryTerms() {
+	if (!existsSync(GLOSSARY_FILE)) return [];
+	const out = [];
+	for (const m of readFileSync(GLOSSARY_FILE, 'utf8').matchAll(/^- \*\*([^*]+)\*\*/gm)) {
+		const id = glossSlug(m[1].split('/')[0].trim());
+		for (const w of m[1].split('/')) if (w.trim().length > 2) out.push({ word: w.trim(), id });
+	}
+	return out.sort((a, b) => b.word.length - a.word.length);
+}
+
+const NO_LINK = new Set(['a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'code', 'pre', 'figure', 'figcaption', 'script', 'style']);
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Plugin rehype: la prima volta che un termine del glossario compare in un articolo
+ * diventa un link discreto alla sua voce. Nel glossario stesso, ogni voce riceve un'ancora.
+ */
+export function rehypeGlossary({ base = '' } = {}) {
+	const terms = glossaryTerms();
+	const href = (id) => `${base.replace(/\/$/, '')}/appunti/glossario/#${id}`;
+	return (tree, file) => {
+		if (!terms.length) return;
+		const path = String(file?.path ?? file?.history?.[0] ?? '');
+		if (path.replace(/\\/g, '/').endsWith('appunti/glossario.md')) {
+			// Ancore sulle voci: <li><strong>Termine</strong> …
+			visit(tree, (n) => {
+				if (n.type !== 'element' || n.tagName !== 'li') return;
+				const first = n.children.find((c) => c.type === 'element' || (c.type === 'text' && c.value.trim()));
+				if (first?.tagName === 'strong') {
+					const text = first.children.map((c) => c.value ?? '').join('');
+					n.properties.id = glossSlug(text.split('/')[0].trim());
+				}
+			});
+			return;
+		}
+		const seen = new Set();
+		const re = new RegExp(`(?<![\\p{L}\\p{M}ʿʾ])(${terms.map((x) => escapeRe(x.word)).join('|')})(?![\\p{L}\\p{M}ʿʾ])`, 'iu');
+		const byWord = new Map(terms.map((x) => [x.word.toLowerCase(), x.id]));
+		const walk = (n) => {
+			if (!n.children) return;
+			if (n.type === 'element' && NO_LINK.has(n.tagName)) return;
+			if (typeof n.type === 'string' && n.type.startsWith('mdxJsx')) return;
+			for (let i = 0; i < n.children.length; i++) {
+				const c = n.children[i];
+				if (c.type !== 'text') {
+					walk(c);
+					continue;
+				}
+				const m = re.exec(c.value);
+				if (!m) continue;
+				const id = byWord.get(m[1].toLowerCase());
+				if (!id || seen.has(id)) continue;
+				seen.add(id);
+				const before = c.value.slice(0, m.index);
+				const after = c.value.slice(m.index + m[1].length);
+				const link = h('a', { href: href(id), className: ['gloss'], title: 'Vedi il glossario' }, [t(m[1])]);
+				n.children.splice(i, 1, ...(before ? [t(before)] : []), link, ...(after ? [t(after)] : []));
+				i += before ? 1 : 0;
+			}
+		};
+		walk(tree);
+	};
+}

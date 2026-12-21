@@ -1,4 +1,5 @@
 ---
+import FollowFeed from '../../components/FollowFeed.astro';
 import PostCard from '../../components/PostCard.astro';
 import { CATEGORIES, type CategoryKey } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -10,6 +11,7 @@ const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => posts.some
 
 <BaseLayout title="Articoli" description="Tutti gli articoli: cerca per parola, filtra per disciplina." wide>
 	<h1>Articoli</h1>
+	<FollowFeed />
 
 	<form class="tools" role="search" id="filtri">
 		<label class="search">

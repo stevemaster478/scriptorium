@@ -42,7 +42,18 @@ collections:
       - { label: Emoji, name: emoji, widget: string, required: false, hint: 'Come su Notion: un solo emoji (su Windows premi Win + . per sceglierlo).' }
       - { label: Autore del testo, name: author, widget: string, required: false, hint: 'Lascia vuoto se sei tu.' }
       - { label: Traduttore, name: translator, widget: string, required: false }
-      - { label: Fonte, name: source, widget: string, required: false }
+      - { label: Fonte, name: source, widget: string, required: false, hint: 'Es. il nome del sito o del libro da cui è tratto il testo.' }
+      - { label: Link al testo originale, name: sourceUrl, widget: string, required: false, hint: 'Indirizzo completo, es. https://…' }
+      - { label: Rivisto da, name: reviewedBy, widget: string, required: false, hint: 'Chi ha controllato la trasmissione (es. un ṭālib al-ʿilm).' }
+      - { label: Data della revisione, name: reviewedDate, widget: datetime, format: 'YYYY-MM-DD', time_format: false, required: false }
+      - label: Percorso di lettura
+        name: series
+        widget: select
+        required: false
+        options:
+          - { label: 'Le basi', value: basi }
+          - { label: 'Il culto', value: ibadat }
+      - { label: Posizione nel percorso, name: seriesOrder, widget: number, value_type: int, required: false }
       - { label: Data di pubblicazione, name: pubDate, widget: datetime, format: 'YYYY-MM-DD', time_format: false }
       - { label: Data di aggiornamento, name: updatedDate, widget: datetime, format: 'YYYY-MM-DD', time_format: false, required: false }
       - label: Categoria

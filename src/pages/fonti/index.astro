@@ -1,0 +1,112 @@
+---
+import PageIntro from '../../components/PageIntro.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts } from '../../lib/posts';
+import { collectSources } from '../../lib/sources';
+import { url } from '../../lib/url';
+
+const { quran, hadith } = collectSources(await getPosts());
+const collections = [...new Set(hadith.map((h) => h.collection))];
+---
+
+<BaseLayout title="Indice delle fonti" description="Tutti i passi coranici e i detti profetici citati negli articoli, con il link ai testi in cui compaiono.">
+	<PageIntro
+		kicker="Biblioteca"
+		icon="scroll"
+		ar="فهرس المصادر"
+		title="Indice delle fonti"
+		lead="Tutti i passi coranici e i detti profetici citati negli articoli, in ordine, con il link ai testi in cui compaiono."
+	/>
+
+	<section aria-labelledby="h-quran" class="block">
+		<h2 id="h-quran" class="orn">📖 Passi coranici <span class="muted count">{quran.length}</span></h2>
+		<ul class="refs">
+			{
+				quran.map((q) => (
+					<li class="reveal">
+						<span class="ref">
+							<strong>{q.surah}:{q.ref.includes('–') ? q.ref.split(':')[1] : q.ayah}</strong>
+							<span class="muted">Sūrat {q.sura}</span>
+						</span>
+						<span class="in">
+							{q.posts.map((p) => (
+								<a href={url(`/blog/${p.id}/`)}>{p.data.title}</a>
+							))}
+						</span>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section aria-labelledby="h-hadith" class="block">
+		<h2 id="h-hadith" class="orn">📜 Detti profetici <span class="muted count">{hadith.length}</span></h2>
+		{
+			collections.map((c) => (
+				<>
+					<h3>{c}</h3>
+					<ul class="refs">
+						{hadith
+							.filter((h) => h.collection === c)
+							.map((h) => (
+								<li class="reveal">
+									<span class="ref">
+										<strong>n. {h.number}</strong>
+									</span>
+									<span class="in">
+										{h.posts.map((p) => (
+											<a href={url(`/blog/${p.id}/`)}>{p.data.title}</a>
+										))}
+									</span>
+								</li>
+							))}
+					</ul>
+				</>
+			))
+		}
+	</section>
+</BaseLayout>
+
+<style>
+	.block {
+		margin-bottom: 2.5rem;
+	}
+	.count {
+		font-size: 0.9rem;
+		font-weight: 400;
+	}
+	.refs {
+		list-style: none;
+		padding: 0;
+		margin: 0.5rem 0 1.25rem;
+		display: grid;
+		gap: 0.4rem;
+	}
+	.refs li {
+		display: grid;
+		grid-template-columns: minmax(9rem, 14rem) 1fr;
+		gap: 0.5rem 1rem;
+		padding: 0.55rem 0.8rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		transition: border-color 0.2s ease;
+	}
+	.refs li:hover {
+		border-color: var(--gold);
+	}
+	.ref {
+		display: grid;
+	}
+	.in {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.9rem;
+		align-items: center;
+	}
+	@media (max-width: 640px) {
+		.refs li {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

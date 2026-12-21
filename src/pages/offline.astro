@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/url';
+---
+
+<BaseLayout title="Senza connessione" description="Questa pagina non è disponibile offline." noindex>
+	<p class="ar" lang="ar" dir="rtl">لا اتصال</p>
+	<h1>Sei senza connessione</h1>
+	<p>Questa pagina non è stata ancora salvata sul dispositivo. Le pagine che hai già aperto restano leggibili anche offline.</p>
+	<p>
+		<a class="btn" href={url('/strumenti/')}>Apri gli strumenti</a>
+		<a class="btn" href={url('/percorsi/')}>Percorsi di lettura</a>
+	</p>
+</BaseLayout>
+
+<style>
+	.ar {
+		color: var(--gold);
+		font-size: 1.6rem;
+		margin: 0;
+	}
+	p:last-child {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+</style>

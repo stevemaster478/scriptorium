@@ -7,7 +7,16 @@ tags: [glossario, traslitterazione]
 ---
 
 > [!info] Come leggere la traslitterazione
-> Il segno **ʿ** indica la lettera *ʿayn*, il segno **ʾ** la *hamza*. Le vocali lunghe hanno il trattino (*ā, ī, ū*); *ḥ, ṣ, ḍ, ṭ, ẓ* sono le consonanti enfatiche; inoltre *ṯ* = <span lang="ar">ث</span>, *ḏ* = <span lang="ar">ذ</span>, *ḫ* = <span lang="ar">خ</span>, *ġ* = <span lang="ar">غ</span>, *š* = <span lang="ar">ش</span>, *ǧ* = <span lang="ar">ج</span>.
+> Il segno **ʿ** indica la lettera *ʿayn*, il segno **ʾ** la *hamza*. Le vocali lunghe hanno il trattino (*ā, ī, ū*); *ḥ, ṣ, ḍ, ṭ, ẓ* sono le consonanti enfatiche. Le altre lettere:
+>
+> | DIN | Arabo |
+> |:---:|:---:|
+> | *ṯ* | <span lang="ar">ث</span> |
+> | *ḏ* | <span lang="ar">ذ</span> |
+> | *ḫ* | <span lang="ar">خ</span> |
+> | *ġ* | <span lang="ar">غ</span> |
+> | *š* | <span lang="ar">ش</span> |
+> | *ǧ* | <span lang="ar">ج</span> |
 
 ## Credo
 

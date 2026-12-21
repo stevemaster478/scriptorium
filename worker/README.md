@@ -8,9 +8,11 @@ Nessun login per chi scrive, nessun cookie, nessun indirizzo IP salvato.
 
 ## Attivazione (circa 10 minuti, una volta sola)
 
-1. **Repository privato** — su GitHub crea `scriptorium-domande`, *Private*.
+1. **Repository privato** — su GitHub, nell'organizzazione `abuwaraqah`, crea il
+   repository `domande` con visibilità *Private* (+ → New repository → Owner: abuwaraqah).
 2. **Token** — GitHub → Settings → Developer settings → *Fine-grained tokens* →
-   accesso solo a `scriptorium-domande`, permesso **Issues: Read and write**.
+   *Resource owner*: `abuwaraqah`, accesso solo al repository `domande`, permesso
+   **Issues: Read and write**. Copialo: servirà al punto 4.
 3. **Cloudflare** — crea un account gratuito su dash.cloudflare.com.
 4. **Pubblica il servizio** dal terminale, in questa cartella:
 

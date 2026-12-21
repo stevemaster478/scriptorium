@@ -667,6 +667,25 @@ a.tile:hover .emoji,
 	color: var(--accent, inherit);
 	unicode-bidi: isolate;
 }
+.prose a.gloss {
+	color: inherit;
+	text-decoration: underline dotted var(--gold);
+	text-underline-offset: 0.22em;
+}
+.prose a.gloss:hover {
+	color: var(--accent);
+}
+.prose li[id^='g-'] {
+	scroll-margin-top: 6rem;
+}
+.prose li[id^='g-']:target {
+	background: rgb(192 138 62 / 0.15);
+	border-radius: 0.3rem;
+}
+.prose td span[lang='ar'] {
+	margin: 0;
+	text-align: center;
+}
 .align-left { text-align: left; }
 .align-center { text-align: center; }
 .align-right { text-align: right; }

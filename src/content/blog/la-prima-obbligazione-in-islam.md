@@ -12,6 +12,8 @@ source: Puristi Sunniti
 attachments:
   - file: /media/documenti/la-prima-obbligazione-in-islam.pdf
     title: "La Prima Obbligazione in Islām (PDF originale)"
+series: basi
+seriesOrder: 4
 ---
 
 *Secondo il credo salafita — Šayḫ Abū ʿIyāḍ, che Allāh lo protegga e lo preservi da ogni male.*

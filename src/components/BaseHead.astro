@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { Font, getImage } from 'astro:assets';
 import OgDefault from '../assets/og-default.jpg';
-import { AUTHOR, SITE_TITLE } from '../consts';
+import { AUTHOR, SITE_TITLE, SOCIAL } from '../consts';
 import { url } from '../lib/url';
 
 interface Props {
@@ -12,9 +12,11 @@ interface Props {
 	image?: string;
 	type?: 'website' | 'article';
 	noindex?: boolean;
+	feeds?: { title: string; href: string }[];
 }
 
-const { title, description, image, type = 'website', noindex = false } = Astro.props;
+const { title, description, image, type = 'website', noindex = false, feeds = [] } = Astro.props;
+const mastodon = SOCIAL.find((s) => s.label === 'Mastodon');
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title === SITE_TITLE ? title : `${title} · ${SITE_TITLE}`;
 const og = image ? url(image) : (await getImage({ src: OgDefault, format: 'jpg' })).src;
@@ -33,6 +35,8 @@ const ogURL = new URL(og, Astro.site);
 <link rel="manifest" href={url('/site.webmanifest')} />
 <link rel="sitemap" href={url('/sitemap-index.xml')} />
 <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={url('/rss.xml')} />
+{feeds.map((f) => <link rel="alternate" type="application/rss+xml" title={`${f.title} · ${SITE_TITLE}`} href={url(f.href)} />)}
+{mastodon && <link rel="me" href={mastodon.url} />}
 <meta name="generator" content={Astro.generator} />
 <meta name="author" content={AUTHOR} />
 {noindex && <meta name="robots" content="noindex" />}

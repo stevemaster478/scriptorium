@@ -108,7 +108,15 @@ const tools = [
 
 		<details class="month" data-month-box>
 			<summary>📆 Orari di tutto il mese</summary>
-			<div class="table-wrap"><table data-month></table></div>
+			<p class="print-row">
+				<button class="btn" type="button" data-print>🖨️ Stampa gli orari del mese</button>
+				<span class="muted small">Si stampa solo la tabella, su un foglio A4.</span>
+			</p>
+			<div class="print-area" data-print-area>
+				<p class="print-head" data-print-head></p>
+				<div class="table-wrap"><table data-month></table></div>
+				<p class="print-foot" data-print-foot></p>
+			</div>
 		</details>
 
 		<p class="muted small">
@@ -470,6 +478,17 @@ const tools = [
 		}
 		$('[data-month]').replaceChildren(head, body);
 	}
+	$('[data-print]').addEventListener('click', () => {
+		renderMonth();
+		const [y, m] = (dateIn.value || isoLocal(new Date(), place.tz)).split('-').map(Number);
+		const monthName = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString('it-IT', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+		$('[data-print-head]').textContent = `Orari delle preghiere · ${place.name} · ${monthName}`;
+		$('[data-print-foot]').textContent =
+			`Metodo: ${methodSel.selectedOptions[0].text} · ʿAṣr: ${asrSel.selectedOptions[0].text}. Calcolo astronomico con margine di prudenza: in caso di dubbio segui la moschea. ${location.origin}${location.pathname}`;
+		document.documentElement.classList.add('printing-month');
+		print();
+	});
+	addEventListener('afterprint', () => document.documentElement.classList.remove('printing-month'));
 	$('[data-month-box]').addEventListener('toggle', (e) => (e.target as HTMLDetailsElement).open && renderMonth());
 
 	/* Prossima preghiera, con conto alla rovescia */
@@ -841,6 +860,55 @@ const tools = [
 	}
 	.month {
 		margin-top: 1rem;
+	}
+	.print-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1rem;
+		align-items: center;
+		margin: 0.75rem 0 0;
+	}
+	.print-head,
+	.print-foot {
+		display: none;
+	}
+	@media print {
+		:global(html.printing-month body *) {
+			visibility: hidden;
+		}
+		:global(html.printing-month) .print-area,
+		:global(html.printing-month) .print-area * {
+			visibility: visible;
+		}
+		:global(html.printing-month) .print-area {
+			position: absolute;
+			inset: 0 0 auto;
+			color: #000;
+			background: #fff;
+		}
+		:global(html.printing-month) .print-head {
+			display: block;
+			font-size: 14pt;
+			font-weight: 700;
+			margin: 0 0 6pt;
+		}
+		:global(html.printing-month) .print-foot {
+			display: block;
+			font-size: 8pt;
+			margin-top: 6pt;
+		}
+		:global(html.printing-month) .month table {
+			font-size: 9pt;
+			color: #000;
+		}
+		:global(html.printing-month) .month :global(th),
+		:global(html.printing-month) .month :global(td) {
+			border-color: #999;
+			padding: 2pt 4pt;
+		}
+		:global(html.printing-month) .month :global(tr.is-today) {
+			background: none;
+		}
 	}
 	.month summary {
 		cursor: pointer;

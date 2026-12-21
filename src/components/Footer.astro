@@ -78,10 +78,15 @@ const columns = [
 				}
 				{
 					SOCIAL.length > 0 && (
+						<h2 class="follow">Seguimi su</h2>
+					)
+				}
+				{
+					SOCIAL.length > 0 && (
 						<ul class="social">
 							{SOCIAL.map((s) => (
 								<li>
-									<a href={s.url} target="_blank" rel="noopener noreferrer me">
+									<a href={s.url} target="_blank" rel="noopener noreferrer me" aria-label={`${s.label} (si apre in una nuova scheda)`}>
 										{s.label}
 									</a>
 								</li>
@@ -96,6 +101,11 @@ const columns = [
 			<Icon name="calendar" size={15} />
 			<span></span>
 		</p>
+		<div class="app" data-app>
+			<button class="app-btn" type="button" data-install hidden>📲 Installa l’app</button>
+			<button class="app-btn" type="button" data-offline>📥 Usa il sito anche offline</button>
+			<span class="muted small" data-offline-msg aria-live="polite"></span>
+		</div>
 		<p class="copy">
 			© {year} {AUTHOR}. I testi trasmessi appartengono ai rispettivi autori e traduttori.<br />
 			Questo sito non usa cookie né strumenti di tracciamento.
@@ -105,6 +115,50 @@ const columns = [
 
 <script>
 	import { formatHijri } from '../lib/hijri';
+	import { url } from '../lib/url';
+
+	// Uso offline e installazione: solo su richiesta del visitatore (nessun banner necessario).
+	const offBtn = document.querySelector<HTMLButtonElement>('[data-offline]');
+	const offMsg = document.querySelector<HTMLElement>('[data-offline-msg]');
+	const instBtn = document.querySelector<HTMLButtonElement>('[data-install]');
+	if (offBtn && offMsg && 'serviceWorker' in navigator && import.meta.env.PROD) {
+		const setState = (on: boolean) => {
+			offBtn.textContent = on ? '🗑️ Disattiva l’uso offline' : '📥 Usa il sito anche offline';
+			offBtn.dataset.on = on ? '1' : '';
+		};
+		navigator.serviceWorker.getRegistration(url('/')).then((r) => setState(!!r));
+		offBtn.addEventListener('click', async () => {
+			if (offBtn.dataset.on) {
+				const r = await navigator.serviceWorker.getRegistration(url('/'));
+				await r?.unregister();
+				for (const k of await caches.keys()) await caches.delete(k);
+				setState(false);
+				offMsg.textContent = 'Uso offline disattivato: le copie salvate sono state cancellate.';
+				return;
+			}
+			offMsg.textContent = 'Salvataggio delle pagine principali…';
+			try {
+				await navigator.serviceWorker.register(url('/sw.js'), { scope: url('/') });
+				await navigator.serviceWorker.ready;
+				setState(true);
+				offMsg.textContent = 'Fatto: strumenti, percorsi e le pagine che apri restano leggibili anche senza connessione.';
+			} catch {
+				offMsg.textContent = 'Il browser non ha permesso l’uso offline.';
+			}
+		});
+	} else if (offBtn) offBtn.hidden = true;
+
+	let deferred: (Event & { prompt: () => Promise<void> }) | null = null;
+	addEventListener('beforeinstallprompt', (e) => {
+		e.preventDefault();
+		deferred = e as typeof deferred;
+		if (instBtn) instBtn.hidden = false;
+	});
+	instBtn?.addEventListener('click', async () => {
+		await deferred?.prompt();
+		deferred = null;
+		instBtn.hidden = true;
+	});
 	// Data di oggi, gregoriana ed egiriana (calcolata sul dispositivo).
 	const el = document.querySelector<HTMLElement>('[data-hijri]');
 	if (el) {
@@ -232,11 +286,69 @@ const columns = [
 		transform: translateY(-3px) rotate(-1deg);
 		filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
 	}
+	.follow {
+		margin-top: 1.25rem;
+	}
 	.social {
-		margin-top: 0.75rem;
+		list-style: none;
+		padding: 0;
+		margin: 0.5rem 0 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
 	}
 	.social a {
+		display: inline-block;
+		padding: 0.25rem 0.7rem;
+		border: 1px solid rgb(232 201 140 / 0.35);
+		border-radius: 999px;
 		color: var(--parchment);
+		font-size: 0.88rem;
+		text-decoration: none;
+		transition:
+			background-color 0.2s ease,
+			color 0.2s ease,
+			transform 0.2s ease;
+	}
+	.social a:hover,
+	.social a:focus-visible {
+		background: var(--gold);
+		color: var(--maroon-950);
+		transform: translateY(-2px);
+	}
+	.app {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+		margin: 1.25rem 0 0;
+	}
+	.app-btn {
+		font: inherit;
+		font-size: 0.9rem;
+		padding: 0.35rem 0.9rem;
+		border-radius: 999px;
+		border: 1px solid rgb(232 201 140 / 0.45);
+		background: transparent;
+		color: var(--parchment);
+		cursor: pointer;
+		transition:
+			background-color 0.2s ease,
+			color 0.2s ease;
+	}
+	.app-btn:hover,
+	.app-btn:focus-visible {
+		background: var(--gold);
+		color: var(--maroon-950);
+	}
+	.app-btn[hidden] {
+		display: none;
+	}
+	.app .small {
+		flex-basis: 100%;
+		text-align: center;
+		color: var(--gold-light);
 	}
 	.today {
 		display: flex;

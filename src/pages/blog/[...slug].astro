@@ -5,16 +5,22 @@ import Hadith from '../../components/Hadith.astro';
 import PostCard from '../../components/PostCard.astro';
 import Quran from '../../components/Quran.astro';
 import TopicChip from '../../components/TopicChip.astro';
-import { AUTHOR, BASMALA, CATEGORIES } from '../../consts';
+import { AUTHOR, BASMALA, CATEGORIES, CONTACT_EMAIL, SERIES } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPosts, readingTime, relatedPosts, slugifyTag, type Post } from '../../lib/posts';
+import { getPosts, readingTime, relatedPosts, seriesPosts, slugifyTag, type Post } from '../../lib/posts';
 import { formatDate, url } from '../../lib/url';
 
 export async function getStaticPaths() {
 	const posts = await getPosts();
 	return posts.map((post, i) => ({
 		params: { slug: post.id },
-		props: { post, newer: posts[i - 1], older: posts[i + 1], related: relatedPosts(post, posts) },
+		props: {
+			post,
+			newer: posts[i - 1],
+			older: posts[i + 1],
+			related: relatedPosts(post, posts),
+			path: post.data.series ? seriesPosts(post.data.series, posts) : [],
+		},
 	}));
 }
 
@@ -23,11 +29,19 @@ interface Props {
 	newer?: Post;
 	older?: Post;
 	related: Post[];
+	path: Post[];
 }
 
-const { post, newer, older, related } = Astro.props;
+const { post, newer, older, related, path } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, titleAr, description, pubDate, updatedDate, category, tags, heroImage, attachments, draft } = post.data;
+const { author, translator, source, sourceUrl, reviewedBy, reviewedDate, series } = post.data;
+const serie = series ? SERIES[series] : undefined;
+const pos = path.findIndex((p) => p.id === post.id);
+const nextInPath = pos >= 0 ? path[pos + 1] : undefined;
+const prevInPath = pos > 0 ? path[pos - 1] : undefined;
+const reportHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Segnalazione: ${title}`)}`;
+const ogImage = heroImage ?? `/og/${post.id}.png`;
 const cat = CATEGORIES[category];
 const minutes = readingTime(post);
 const toc = headings.filter((h) => h.depth <= 3);
@@ -44,7 +58,7 @@ const jsonLd = JSON.stringify({
 });
 ---
 
-<BaseLayout title={title} description={description} image={heroImage} type="article">
+<BaseLayout title={title} description={description} image={ogImage} type="article">
 	<script type="application/ld+json" slot="head" set:html={jsonLd} />
 	<div class="progress" aria-hidden="true"></div>
 	<article class="prose">
@@ -78,6 +92,71 @@ const jsonLd = JSON.stringify({
 			}
 		</header>
 
+		<aside class="provenance" aria-label="Provenienza del testo">
+			<dl>
+				{author && (
+					<div>
+						<dt>Autore</dt>
+						<dd>{author}</dd>
+					</div>
+				)}
+				{translator && (
+					<div>
+						<dt>Traduzione</dt>
+						<dd>{translator}</dd>
+					</div>
+				)}
+				{(source || sourceUrl) && (
+					<div>
+						<dt>Fonte</dt>
+						<dd>
+							{sourceUrl ? (
+								<a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+									{source ?? 'Testo originale'} ↗
+								</a>
+							) : (
+								source
+							)}
+						</dd>
+					</div>
+				)}
+				<div>
+					<dt>Revisione</dt>
+					<dd>
+						{reviewedBy ? (
+							<>
+								{reviewedBy}
+								{reviewedDate && <span class="muted"> · {formatDate(reviewedDate)}</span>}
+							</>
+						) : (
+							<span class="muted">non ancora indicata</span>
+						)}
+					</dd>
+				</div>
+			</dl>
+			<p class="muted small">
+				Il titolare del sito trasmette testi di altri e non è un ṭālib al-ʿilm qualificato. Hai trovato un errore?{' '}
+				<a href={reportHref}>Segnalalo</a>.
+			</p>
+		</aside>
+
+		{
+			serie && pos >= 0 && (
+				<aside class="path-box" aria-label="Percorso di lettura">
+					<p class="path-title">
+						<span aria-hidden="true">{serie.emoji}</span> Percorso «<a href={url(`/percorsi/#${series}`)}>{serie.title}</a>» · {pos + 1} di {path.length}
+					</p>
+					<ol class="path-steps">
+						{path.map((p, i) => (
+							<li class={i === pos ? 'current' : i < pos ? 'done' : ''}>
+								{i === pos ? <span aria-current="page">{p.data.title}</span> : <a href={url(`/blog/${p.id}/`)}>{p.data.title}</a>}
+							</li>
+						))}
+					</ol>
+				</aside>
+			)
+		}
+
 		{heroImage && <img class="hero-img" src={url(heroImage)} alt="" decoding="async" />}
 
 		{
@@ -96,6 +175,32 @@ const jsonLd = JSON.stringify({
 		}
 
 		<Content components={{ Attachment, Quran, Hadith }} />
+
+		{
+			serie && (nextInPath || prevInPath) && (
+				<nav class="path-next" aria-label="Continua il percorso">
+					{prevInPath ? (
+						<a href={url(`/blog/${prevInPath.id}/`)}>
+							<span class="muted">← Passo precedente</span>
+							<strong>{prevInPath.data.title}</strong>
+						</a>
+					) : (
+						<span />
+					)}
+					{nextInPath ? (
+						<a href={url(`/blog/${nextInPath.id}/`)} class="go">
+							<span class="muted">Prossimo nel percorso «{serie.title}» →</span>
+							<strong>{nextInPath.data.title}</strong>
+						</a>
+					) : (
+						<a href={url('/percorsi/')} class="go">
+							<span class="muted">Percorso completato</span>
+							<strong>Scopri gli altri percorsi →</strong>
+						</a>
+					)}
+				</nav>
+			)
+		}
 
 		{
 			attachments.length > 0 && (
@@ -213,6 +318,89 @@ const jsonLd = JSON.stringify({
 	}
 	.lead {
 		font-size: 1.15rem;
+	}
+	.provenance {
+		border: 1px solid var(--border);
+		border-inline-start: 3px solid var(--gold);
+		border-radius: var(--radius);
+		background: var(--surface);
+		padding: 0.85rem 1.1rem;
+		margin: 0 0 1.5rem;
+		font-size: 0.95rem;
+	}
+	.provenance dl {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+		gap: 0.4rem 1.25rem;
+		margin: 0 0 0.5rem;
+	}
+	.provenance dt {
+		font-size: 0.78rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--muted);
+	}
+	.provenance dd {
+		margin: 0;
+	}
+	.provenance .small {
+		margin: 0;
+		font-size: 0.85rem;
+	}
+	.path-box {
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		padding: 0.85rem 1.1rem;
+		margin: 0 0 2rem;
+		background: linear-gradient(135deg, rgb(192 138 62 / 0.12), transparent 70%);
+	}
+	.path-title {
+		margin: 0 0 0.5rem;
+		font-weight: 700;
+	}
+	.path-steps {
+		margin: 0;
+		padding-inline-start: 1.4rem;
+		display: grid;
+		gap: 0.2rem;
+		font-size: 0.95rem;
+	}
+	.path-steps .done {
+		opacity: 0.75;
+	}
+	.path-steps .current {
+		font-weight: 700;
+		color: var(--accent);
+	}
+	.path-next {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+		margin-top: 2.5rem;
+	}
+	.path-next a {
+		display: grid;
+		gap: 0.2rem;
+		padding: 0.9rem 1rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		text-decoration: none;
+		transition:
+			transform 0.2s ease,
+			border-color 0.2s ease;
+	}
+	.path-next a:hover {
+		transform: translateY(-2px);
+		border-color: var(--gold);
+	}
+	.path-next .go {
+		text-align: end;
+		background: rgb(192 138 62 / 0.1);
+	}
+	@media (max-width: 640px) {
+		.path-next {
+			grid-template-columns: 1fr;
+		}
 	}
 	.hero-img {
 		width: 100%;

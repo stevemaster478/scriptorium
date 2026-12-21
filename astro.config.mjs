@@ -5,7 +5,7 @@ import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 import { QUESTIONS_ENDPOINT } from './src/consts.ts';
-import { obsidianAttachments, rehypeBase, remarkObsidian } from './src/lib/obsidian.mjs';
+import { obsidianAttachments, rehypeBase, rehypeGlossary, remarkObsidian } from './src/lib/obsidian.mjs';
 
 // Il modulo delle domande può contattare solo il proprio servizio (vedi worker/).
 const CONNECT = ['\'self\'', QUESTIONS_ENDPOINT && new URL(QUESTIONS_ENDPOINT).origin].filter(Boolean).join(' ');
@@ -34,7 +34,7 @@ export default defineConfig({
 		mdx(),
 		obsidianAttachments(),
 		sitemap({
-			filter: (page) => !page.includes('/admin'),
+			filter: (page) => !page.includes('/admin') && !page.includes('/offline'),
 		}),
 	],
 	markdown: {
@@ -44,7 +44,10 @@ export default defineConfig({
 		// e percorso base aggiunto agli indirizzi interni.
 		processor: unified({
 			remarkPlugins: [[remarkObsidian, { base: BASE }]],
-			rehypePlugins: [[rehypeBase, { base: BASE }]],
+			rehypePlugins: [
+				[rehypeGlossary, { base: BASE }],
+				[rehypeBase, { base: BASE }],
+			],
 		}),
 	},
 	// I font vengono scaricati in fase di build e serviti dal sito stesso:

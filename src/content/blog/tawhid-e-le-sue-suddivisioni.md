@@ -12,6 +12,8 @@ source: Puristi Sunniti
 attachments:
   - file: /media/documenti/tawhid-e-le-sue-suddivisioni.pdf
     title: "Tawḥīd e le sue suddivisioni (PDF originale)"
+series: basi
+seriesOrder: 5
 ---
 
 ## Introduzione

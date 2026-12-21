@@ -1,0 +1,131 @@
+---
+import PageIntro from '../../components/PageIntro.astro';
+import { SERIES, type SeriesKey } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, readingTime, seriesPosts } from '../../lib/posts';
+import { url } from '../../lib/url';
+
+const posts = await getPosts();
+const paths = (Object.entries(SERIES) as [SeriesKey, (typeof SERIES)[SeriesKey]][])
+	.map(([key, s]) => ({ key, ...s, items: seriesPosts(key, posts) }))
+	.filter((s) => s.items.length > 0);
+---
+
+<BaseLayout title="Percorsi di lettura" description="Articoli da leggere in un ordine preciso, dalle basi del credo agli atti di culto.">
+	<PageIntro
+		kicker="Da dove iniziare"
+		icon="arrow"
+		ar="مسارات القراءة"
+		title="Percorsi di lettura"
+		lead="Se arrivi per la prima volta, inizia da qui: ogni percorso raccoglie alcuni testi nell’ordine in cui conviene leggerli."
+	/>
+
+	<div class="paths">
+		{
+			paths.map((s) => (
+				<section id={s.key} class="path reveal" aria-labelledby={`h-${s.key}`}>
+					<header>
+						<span class="emoji" aria-hidden="true">{s.emoji}</span>
+						<div>
+							<p class="ar" lang="ar" dir="rtl">{s.ar}</p>
+							<h2 id={`h-${s.key}`}>{s.title}</h2>
+							<p class="muted">{s.description}</p>
+						</div>
+					</header>
+					<ol>
+						{s.items.map((p, i) => (
+							<li>
+								<a href={url(`/blog/${p.id}/`)}>
+									<span class="n" aria-hidden="true">{i + 1}</span>
+									<span class="t">
+										<strong>{p.data.title}</strong>
+										<span class="muted small">{readingTime(p)} min di lettura</span>
+									</span>
+								</a>
+							</li>
+						))}
+					</ol>
+					<p>
+						<a class="btn" href={url(`/blog/${s.items[0].id}/`)}>
+							Inizia il percorso <span aria-hidden="true">→</span>
+						</a>
+					</p>
+				</section>
+			))
+		}
+	</div>
+</BaseLayout>
+
+<style>
+	.paths {
+		display: grid;
+		gap: 1.5rem;
+	}
+	.path {
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		background: var(--surface);
+		padding: 1.25rem 1.4rem;
+		scroll-margin-top: 6rem;
+	}
+	.path header {
+		display: flex;
+		gap: 1rem;
+		align-items: flex-start;
+	}
+	.path .emoji {
+		font-size: 2rem;
+		line-height: 1;
+	}
+	.path h2 {
+		margin: 0;
+	}
+	.path .ar {
+		margin: 0;
+		color: var(--gold);
+		font-size: 1.3rem;
+	}
+	ol {
+		list-style: none;
+		padding: 0;
+		margin: 1rem 0;
+		display: grid;
+		gap: 0.5rem;
+		counter-reset: step;
+	}
+	ol a {
+		display: flex;
+		gap: 0.85rem;
+		align-items: center;
+		padding: 0.6rem 0.8rem;
+		border-radius: var(--radius);
+		border: 1px solid transparent;
+		text-decoration: none;
+		transition:
+			border-color 0.2s ease,
+			transform 0.2s ease,
+			background-color 0.2s ease;
+	}
+	ol a:hover {
+		border-color: var(--gold);
+		background: rgb(192 138 62 / 0.08);
+		transform: translateX(4px);
+	}
+	.n {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: var(--gold);
+		color: var(--maroon-950);
+		font-weight: 700;
+	}
+	.t {
+		display: grid;
+	}
+	.small {
+		font-size: 0.85rem;
+	}
+</style>

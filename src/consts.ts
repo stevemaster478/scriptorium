@@ -28,8 +28,16 @@ export const PURISTI_URL = '';
 // Vuoto = il modulo spiega che la raccolta delle domande non è ancora attiva.
 export const QUESTIONS_ENDPOINT = '';
 
-// Link social (vuoti = non mostrati). Es.: { label: 'Telegram', url: 'https://t.me/…' }
-export const SOCIAL: { label: string; url: string }[] = [];
+// Link social (vuoti = non mostrati). Si aprono in una nuova scheda.
+export const SOCIAL: { label: string; url: string }[] = [
+	{ label: 'Instagram', url: 'https://www.instagram.com/abuwaraqah.ma' },
+	{ label: 'TikTok', url: 'https://www.tiktok.com/@abuwaraqah.ma' },
+	{ label: 'X', url: 'https://x.com/AbuWaraqah_ma' },
+	{ label: 'Threads', url: 'https://www.threads.com/@abuwaraqah.ma' },
+	{ label: 'Facebook', url: 'https://www.facebook.com/share/1Hs4SsjDMg/' },
+	{ label: 'Mastodon', url: 'https://mastodon.social/@abuwaraqah' },
+	{ label: 'Tumblr', url: 'https://www.tumblr.com/abuwaraqah' },
+];
 
 // Data dell'ultimo aggiornamento delle pagine legali.
 export const LEGAL_UPDATED = new Date('2026-12-22');
@@ -50,6 +58,25 @@ export const CATEGORIES = {
 } as const;
 
 export type CategoryKey = keyof typeof CATEGORIES;
+
+// Percorsi di lettura: articoli da leggere in un ordine preciso.
+// Negli articoli: `series: basi` e `seriesOrder: 1` (devono corrispondere a src/admin/config.yml).
+export const SERIES = {
+	basi: {
+		title: 'Le basi',
+		ar: 'الأصول',
+		emoji: '🧱',
+		description: 'Per chi inizia: che cos’è l’Islām, chi è Allāh, il Qurʾān, il primo obbligo e il Tawḥīd.',
+	},
+	ibadat: {
+		title: 'Il culto',
+		ar: 'العبادات',
+		emoji: '🕰️',
+		description: 'Le regole di alcuni atti di culto, dalla preghiera della notte al Ḥaǧǧ.',
+	},
+} as const;
+
+export type SeriesKey = keyof typeof SERIES;
 
 // Tipi di risorse consigliate (devono corrispondere a src/admin/config.yml).
 export const RESOURCE_KINDS = {

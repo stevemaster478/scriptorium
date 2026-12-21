@@ -42,6 +42,13 @@ export function getTopics(posts: Post[]): Topic[] {
 	return [...map.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'it'));
 }
 
+/** Gli articoli di un percorso di lettura, nell'ordine indicato. */
+export function seriesPosts(series: string, posts: Post[]): Post[] {
+	return posts
+		.filter((p) => p.data.series === series)
+		.sort((a, b) => (a.data.seriesOrder ?? 99) - (b.data.seriesOrder ?? 99) || a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
+}
+
 /** Articoli affini: stessi argomenti (peso 2) o stessa disciplina (peso 1). */
 export function relatedPosts(post: Post, posts: Post[], n = 3): Post[] {
 	const tags = new Set(post.data.tags.map(slugifyTag));

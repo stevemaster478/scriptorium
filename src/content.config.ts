@@ -1,10 +1,11 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { CATEGORIES, RESOURCE_KINDS } from './consts';
+import { CATEGORIES, RESOURCE_KINDS, SERIES } from './consts';
 import { entryId } from './lib/slug.mjs';
 
 const categoryKeys = Object.keys(CATEGORIES) as [keyof typeof CATEGORIES, ...(keyof typeof CATEGORIES)[]];
+const seriesKeys = Object.keys(SERIES) as [keyof typeof SERIES, ...(keyof typeof SERIES)[]];
 const resourceKeys = Object.keys(RESOURCE_KINDS) as [keyof typeof RESOURCE_KINDS, ...(keyof typeof RESOURCE_KINDS)[]];
 
 // Indirizzi leggibili: «Cos'è l'Islām.md» → /…/cos-e-l-islam/ (uguali per i link [[…]] di Obsidian).
@@ -46,6 +47,14 @@ const blog = defineCollection({
 		author: z.string().optional(),
 		translator: z.string().optional(),
 		source: z.string().optional(),
+		// Indirizzo del testo originale (sito di un ʿālim o di un ṭālib al-ʿilm, PDF…).
+		sourceUrl: z.url().optional(),
+		// Chi ha rivisto la trasmissione (es. un ṭālib al-ʿilm) e quando.
+		reviewedBy: z.string().optional(),
+		reviewedDate: z.coerce.date().optional(),
+		// Percorso di lettura e posizione nel percorso.
+		series: z.enum(seriesKeys).optional(),
+		seriesOrder: z.number().optional(),
 		// Percorso di un file in public/, es. /media/copertina.jpg
 		heroImage: z.string().optional(),
 		draft: z.boolean().default(false),

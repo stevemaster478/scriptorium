@@ -1,0 +1,47 @@
+---
+// Pulsanti per seguire il sito (o una disciplina) con un lettore di feed.
+import { feedlyUrl } from '../lib/feed';
+import { url } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Props {
+	/** Percorso del feed, es. /rss.xml o /categorie/fiqh/rss.xml */
+	feed?: string;
+	label?: string;
+}
+const { feed = '/rss.xml', label = 'tutti gli articoli' } = Astro.props;
+const abs = new URL(url(feed), Astro.site).href;
+---
+
+<p class="follow-feed">
+	<span class="muted">Segui {label}:</span>
+	<a class="chip" href={feedlyUrl(abs)} target="_blank" rel="noopener noreferrer">Segui con Feedly ↗</a>
+	<a class="chip" href={url(feed)}><Icon name="rss" size={14} /> Feed RSS</a>
+</p>
+
+<style>
+	.follow-feed {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
+		align-items: center;
+		margin: 0.5rem 0 1.5rem;
+		font-size: 0.92rem;
+	}
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.25rem 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		text-decoration: none;
+		transition:
+			border-color 0.2s ease,
+			transform 0.2s ease;
+	}
+	.chip:hover {
+		border-color: var(--gold);
+		transform: translateY(-2px);
+	}
+</style>

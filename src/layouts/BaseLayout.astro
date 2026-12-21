@@ -10,6 +10,8 @@ interface Props {
 	type?: 'website' | 'article';
 	noindex?: boolean;
 	wide?: boolean;
+	/** Feed RSS aggiuntivi della pagina (oltre a quello generale). */
+	feeds?: { title: string; href: string }[];
 }
 
 const { wide = false, ...head } = Astro.props;
