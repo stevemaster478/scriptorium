@@ -6,7 +6,6 @@ import PageIntro from '../../components/PageIntro.astro';
 import Quran from '../../components/Quran.astro';
 import { CATEGORIES, QUESTIONS_ENDPOINT, type CategoryKey } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { NAMES, NISBAS } from '../../lib/kunya';
 import { formatDate, url } from '../../lib/url';
 
 const entries = (await getCollection('domande', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
@@ -64,23 +63,11 @@ const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => entries.so
 				</label>
 
 				<div class="kunya" data-kunya hidden>
-					<div class="row">
-						<label class="field">
-							<span>Abū / Umm</span>
-							<select name="prefix">
-								<option value="abu">Abū (padre di)</option>
-								<option value="umm">Umm (madre di)</option>
-							</select>
-						</label>
-						<label class="field grow">
-							<span>Nome <span class="muted">(in lettere latine o arabe)</span></span>
-							<input name="kname" list="nomi" autocomplete="off" placeholder="es. Abdullah, Maryam, عبد الله" maxlength="40" />
-						</label>
-						<label class="field grow">
-							<span>Provenienza <span class="muted">(facoltativa)</span></span>
-							<input name="nisba" list="nisbe" autocomplete="off" placeholder="es. al-Maghribi, italiano" maxlength="40" />
-						</label>
-					</div>
+					<label class="field">
+						<span>La tua firma <span class="muted">— scrivila come vuoi, in lettere latine o arabe</span></span>
+						<input name="kunya" autocomplete="off" placeholder="es. Abu Abdillah al-Maghribi, Umm Maryam, أبو يوسف" maxlength="80" />
+						<span class="muted small">Il sito la trascrive da solo secondo DIN 31635 (o in arabo). Prima della pubblicazione la trascrizione viene comunque ricontrollata e, se serve, corretta.</span>
+					</label>
 					<div class="row script">
 						<span>Mostra la firma</span>
 						<label class="choice inline"><input type="radio" name="script" value="din" checked /> in trascrizione (DIN 31635)</label>
@@ -88,13 +75,10 @@ const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => entries.so
 					</div>
 					<p class="preview" aria-live="polite">
 						<span class="muted">Anteprima:</span> <strong data-preview>—</strong>
-						<span class="muted approx" data-approx hidden>· resa approssimativa, verrà controllata prima della pubblicazione</span>
+						<span class="muted approx" data-approx hidden>· trascrizione approssimativa, verrà ricontrollata</span>
 					</p>
 				</div>
 			</fieldset>
-
-			<datalist id="nomi">{NAMES.map(([din]) => <option value={din} />)}</datalist>
-			<datalist id="nisbe">{NISBAS.map(([din]) => <option value={din} />)}</datalist>
 
 			<!-- Campo trappola contro gli invii automatici: le persone non lo vedono. -->
 			<label class="trap" aria-hidden="true">Sito web <input name="website" tabindex="-1" autocomplete="off" /></label>
@@ -176,7 +160,7 @@ const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => entries.so
 </BaseLayout>
 
 <script>
-	import { composeKunya } from '../../lib/kunya';
+	import { transcribeSignature } from '../../lib/kunya';
 
 	const form = document.querySelector<HTMLFormElement>('#domanda-form');
 	if (form) {
@@ -193,7 +177,8 @@ const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => entries.so
 		const kunya = () => {
 			const fd = new FormData(form);
 			return {
-				r: composeKunya(fd.get('prefix') === 'umm' ? 'umm' : 'abu', String(fd.get('kname') ?? ''), String(fd.get('nisba') ?? '')),
+				raw: String(fd.get('kunya') ?? '').trim(),
+				r: transcribeSignature(String(fd.get('kunya') ?? '')),
 				script: fd.get('script') === 'ar' ? 'ar' : 'din',
 			};
 		};
@@ -224,8 +209,8 @@ const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => entries.so
 			if (question.length < 20) return say('Scrivi la domanda per esteso (almeno 20 caratteri).');
 			if (!fd.get('consent')) return say('Per inviare serve il consenso indicato in fondo al modulo.');
 			const signed = fd.get('sign') === 'kunya';
-			const { r, script } = kunya();
-			if (signed && !r.din) return say('Scrivi il nome della kunya, oppure scegli «Anonimo».');
+			const { r, script, raw } = kunya();
+			if (signed && !r.din) return say('Scrivi la tua firma, oppure scegli «Anonimo».');
 			const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
 			btn.disabled = true;
 			say('Invio in corso…');
@@ -239,6 +224,7 @@ const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => entries.so
 						signature: signed ? r.din : '',
 						signatureAr: signed ? r.ar : '',
 						signatureScript: script,
+						signatureRaw: signed ? raw.slice(0, 80) : '',
 						approx: signed && r.approx,
 						website: fd.get('website') || '',
 						elapsed: Date.now() - started,
@@ -356,6 +342,9 @@ const cats = (Object.keys(CATEGORIES) as CategoryKey[]).filter((k) => entries.so
 	.inline {
 		display: inline-flex;
 		padding: 0;
+	}
+	.small {
+		font-size: 0.85rem;
 	}
 	.kunya {
 		margin-top: 0.5rem;

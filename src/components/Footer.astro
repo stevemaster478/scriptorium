@@ -63,14 +63,14 @@ const columns = [
 				{
 					PURISTI_URL ? (
 						<a class="puristi" href={PURISTI_URL} target="_blank" rel="noopener noreferrer" aria-label="Puristi Sunniti (si apre in una nuova scheda)">
-							<img src={url('/media/puristi-sunniti.png')} alt="Puristi Sunniti" width="190" height="70" loading="lazy" decoding="async" />
+							<img src={url('/media/puristi-sunniti-chiaro.png')} alt="Puristi Sunniti" width="190" height="70" loading="lazy" decoding="async" />
 							<span>
 								Visita il sito <Icon name="external" size={13} />
 							</span>
 						</a>
 					) : (
 						<div class="puristi">
-							<img src={url('/media/puristi-sunniti.png')} alt="Puristi Sunniti" width="190" height="70" loading="lazy" decoding="async" />
+							<img src={url('/media/puristi-sunniti-chiaro.png')} alt="Puristi Sunniti" width="190" height="70" loading="lazy" decoding="async" />
 							<span>Sito in preparazione</span>
 						</div>
 					)
@@ -92,7 +92,7 @@ const columns = [
 		</div>
 
 		<p class="today" data-hijri hidden>
-			<Icon name="moon" size={15} />
+			<Icon name="calendar" size={15} />
 			<span></span>
 		</p>
 		<p class="copy">
@@ -209,15 +209,11 @@ const columns = [
 		flex-direction: column;
 		align-items: center;
 		gap: 0.45rem;
-		padding: 0.75rem 1rem 0.6rem;
-		border-radius: 0.75rem;
-		background: #fbf7ee;
-		color: var(--maroon-900);
+		color: var(--parchment, #fbf7ee);
 		text-decoration: none;
-		box-shadow: 0 0 0 1px rgb(212 175 55 / 0.6);
 		transition:
 			transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1),
-			box-shadow 0.3s;
+			filter 0.3s;
 	}
 	.puristi img {
 		width: 150px;
@@ -232,9 +228,7 @@ const columns = [
 	}
 	a.puristi:hover {
 		transform: translateY(-3px) rotate(-1deg);
-		box-shadow:
-			0 0 0 2px var(--gold),
-			0 10px 24px rgb(0 0 0 / 0.35);
+		filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
 	}
 	.social {
 		margin-top: 0.75rem;

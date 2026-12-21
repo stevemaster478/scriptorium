@@ -2,7 +2,7 @@
 title: "Il Tawḥīd e le sue suddivisioni secondo Ibn Baṭṭa"
 titleAr: أقسام التوحيد عند ابن بطة
 description: "Ibn Baṭṭa al-ʿUkbarī (m. 387 h) e i tre aspetti del tawḥīd dei Messaggeri: la prova che la suddivisione era nota ai Salaf del IV secolo."
-emoji: "🔱"
+emoji: "🧱"
 pubDate: 2025-04-23
 category: aqida
 tags: [tawḥīd, Ibn Baṭṭa, Nomi e Attributi, Salaf, confutazioni]

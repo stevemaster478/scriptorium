@@ -157,6 +157,7 @@ collections:
           - { label: "Ḥadīṯ", value: hadith }
           - { label: "Qurʾān", value: quran }
           - { label: "Strumenti", value: strumenti }
+          - { label: "Ṭullāb al-ʿilm", value: tullab }
           - { label: "Siti dei fratelli", value: fratelli }
       - { label: Lingua, name: language, widget: string, required: false }
       - { label: Ordine, name: order, widget: number, default: 100, value_type: int }

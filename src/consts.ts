@@ -59,5 +59,6 @@ export const RESOURCE_KINDS = {
 	hadith: { label: 'Ḥadīṯ', icon: 'scroll' },
 	quran: { label: 'Qurʾān', icon: 'book' },
 	strumenti: { label: 'Strumenti', icon: 'tool' },
+	tullab: { label: 'Ṭullāb al-ʿilm', icon: 'pen' },
 	fratelli: { label: 'Siti dei fratelli', icon: 'people' },
 } as const;

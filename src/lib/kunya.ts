@@ -282,3 +282,60 @@ export function composeKunya(prefix: 'abu' | 'umm', name: string, nisba = ''): R
 		approx: n.approx || ns.approx,
 	};
 }
+
+/* ---- Firma scritta liberamente: «Abu Abdillah al-Maghribi», «أم مريم»… ---- */
+
+const LINKS: [din: string, ar: string, ...variants: string[]][] = [
+	['Abū', 'أبو', 'abu', 'abou', 'abo', 'aboo', 'abi', 'aba', 'ابو', 'أبو', 'أبي', 'ابي'],
+	['Umm', 'أم', 'umm', 'um', 'oum', 'oumm', 'om', 'ام', 'أم'],
+	['ibn', 'بن', 'ibn', 'bin', 'ben', 'ebn', 'بن', 'ابن', 'إبن'],
+	['bint', 'بنت', 'bint', 'bent', 'بنت'],
+];
+
+const linkOf = (t: string) => {
+	const k = isArabic(t) ? stripHarakat(t) : key(t);
+	return LINKS.find(([, , ...v]) => v.includes(k));
+};
+
+/**
+ * Trascrive una firma scritta come si vuole (lettere latine o arabe):
+ * riconosce Abū/Umm/ibn/bint, i nomi e le provenienze più diffusi (anche di
+ * più parole, es. «abd allah»), e rende il resto in modo approssimativo.
+ */
+export function transcribeSignature(text: string): Rendering {
+	const toks = text.replace(/[,;.]+/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 8);
+	const din: string[] = [];
+	const ar: string[] = [];
+	let approx = false;
+	for (let i = 0; i < toks.length; ) {
+		const l = linkOf(toks[i]);
+		if (l) {
+			din.push(din.length ? l[0] : l[0].charAt(0).toUpperCase() + l[0].slice(1));
+			ar.push(l[1]);
+			i++;
+			continue;
+		}
+		let hit: Entry | undefined;
+		let used = 1;
+		for (let n = Math.min(3, toks.length - i); n >= 1 && !hit; n--) {
+			const chunk = toks.slice(i, i + n).join(' ');
+			hit = lookup(NAMES, chunk) ?? lookup(NISBAS, chunk);
+			// «Abdillah», «Abdirrahman»: forma al genitivo dopo Abū/Umm.
+			if (!hit && !isArabic(chunk)) hit = lookup(NAMES, chunk.replace(/^abdi/i, 'abdu'));
+			if (hit) used = n;
+		}
+		if (hit) {
+			din.push(hit[0]);
+			ar.push(hit[1]);
+		} else {
+			const r = isArabic(toks[i])
+				? { din: arabicToDin(toks[i]), ar: toks[i] }
+				: { din: latinToDin(toks[i]), ar: latinToArabic(toks[i]) };
+			din.push(r.din);
+			ar.push(r.ar);
+			approx = true;
+		}
+		i += used;
+	}
+	return { din: din.join(' '), ar: ar.join(' '), approx };
+}

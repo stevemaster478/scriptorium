@@ -2,7 +2,7 @@
 title: "Bayān: la nascita dei Puristi Sunniti"
 titleAr: بيان
 description: "La dichiarazione con cui, il 1° dicembre 2024, è nato il progetto Puristi Sunniti: un ponte tra chi possiede la scienza e chi la cerca."
-emoji: "🕊️"
+emoji: "📜"
 pubDate: 2024-12-01
 category: manhag
 tags: [Puristi Sunniti, daʿwa, ricerca della conoscenza]

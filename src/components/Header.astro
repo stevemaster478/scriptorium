@@ -3,23 +3,42 @@ import { AUTHOR, AUTHOR_AR } from '../consts';
 import { url } from '../lib/url';
 import Icon from './Icon.astro';
 
-const links = [
-	{ href: '/', label: 'Home', icon: 'home' },
-	{ href: '/blog/', label: 'Articoli', icon: 'pen' },
-	{ href: '/appunti/', label: 'Appunti', icon: 'notebook' },
+// Menu principale: poche voci; ogni sezione ha le sue pagine interne, mostrate
+// nella barra sotto l'intestazione (e annidate nel menu su schermi piccoli).
+type Link = { href: string; label: string; icon: string };
+type Section = Link & { children?: Link[] };
+const sections: Section[] = [
+	{
+		href: '/blog/',
+		label: 'Leggi',
+		icon: 'pen',
+		children: [
+			{ href: '/blog/', label: 'Articoli', icon: 'pen' },
+			{ href: '/appunti/', label: 'Appunti', icon: 'notebook' },
+			{ href: '/categorie/', label: 'Discipline', icon: 'layers' },
+			{ href: '/argomenti/', label: 'Argomenti', icon: 'compass' },
+		],
+	},
+	{
+		href: '/biblioteca/',
+		label: 'Biblioteca',
+		icon: 'books',
+		children: [
+			{ href: '/biblioteca/', label: 'Testi da scaricare', icon: 'books' },
+			{ href: '/risorse/', label: 'Risorse consigliate', icon: 'globe' },
+		],
+	},
 	{ href: '/domande/', label: 'Domande', icon: 'question' },
-	{ href: '/biblioteca/', label: 'Biblioteca', icon: 'books' },
-	{ href: '/risorse/', label: 'Risorse', icon: 'globe' },
-	{ href: '/argomenti/', label: 'Esplora', icon: 'compass', also: ['/categorie/'] },
 	{ href: '/chi-sono/', label: 'Chi sono', icon: 'user' },
-] as const;
+];
 
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isActive = (l: (typeof links)[number]) =>
-	[l.href, ...('also' in l ? l.also : [])].some((href) => {
-		const target = url(href).replace(/\/$/, '') || '/';
-		return href === '/' ? current === target : current.startsWith(target);
-	});
+const on = (href: string) => {
+	const target = url(href).replace(/\/$/, '') || '/';
+	return current === target || current.startsWith(target + '/');
+};
+const inSection = (s: Section) => (s.children ?? [s]).some((c) => on(c.href));
+const active = sections.find(inSection);
 ---
 
 <header class="site-header">
@@ -36,20 +55,50 @@ const isActive = (l: (typeof links)[number]) =>
 			</button>
 		</div>
 		<nav id="menu-principale" aria-label="Navigazione principale">
-			<ul>
+			<ul class="main">
 				{
-					links.map((l) => (
+					sections.map((s) => (
 						<li>
-							<a href={url(l.href)} aria-current={isActive(l) ? 'page' : undefined}>
-								<Icon name={l.icon} size={17} />
-								<span>{l.label}</span>
+							<a href={url(s.href)} aria-current={inSection(s) ? 'page' : undefined}>
+								<Icon name={s.icon} size={17} />
+								<span>{s.label}</span>
 							</a>
+							{s.children && (
+								<ul class="nested">
+									{s.children.map((c) => (
+										<li>
+											<a href={url(c.href)} aria-current={on(c.href) ? 'page' : undefined}>
+												{c.label}
+											</a>
+										</li>
+									))}
+								</ul>
+							)}
 						</li>
 					))
 				}
+				<li class="search-li">
+					<a href={url('/blog/#cerca')} aria-label="Cerca negli articoli"><Icon name="search" size={17} /></a>
+				</li>
 			</ul>
 		</nav>
 	</div>
+	{
+		active?.children && (
+			<nav class="subnav" aria-label={`Sezione ${active.label}`}>
+				<ul class="container">
+					{active.children.map((c) => (
+						<li>
+							<a href={url(c.href)} aria-current={on(c.href) ? 'page' : undefined}>
+								<Icon name={c.icon} size={15} />
+								{c.label}
+							</a>
+						</li>
+					))}
+				</ul>
+			</nav>
+		)
+	}
 </header>
 
 <script>
@@ -170,26 +219,63 @@ const isActive = (l: (typeof links)[number]) =>
 	.is-open .menu-toggle :global(.i-open) {
 		display: none;
 	}
-	@media (max-width: 1060px) {
+	.nested {
+		display: none;
+	}
+	.subnav {
+		border-top: 1px solid rgb(212 175 55 / 0.25);
+		background: rgb(0 0 0 / 0.18);
+	}
+	.subnav ul {
+		display: flex;
+		gap: 0.25rem 1.4rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+		padding-block: 0.15rem;
+	}
+	.subnav a {
+		font-size: 0.92rem;
+		white-space: nowrap;
+		padding: 0.45rem 0;
+		opacity: 0.85;
+	}
+	.subnav a[aria-current='page'] {
+		opacity: 1;
+	}
+	@media (max-width: 760px) {
 		.tools {
 			display: flex;
 		}
-		nav {
+		#menu-principale {
 			display: grid;
 			grid-template-rows: 0fr;
 			flex-basis: 100%;
 			transition: grid-template-rows 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 		}
-		nav ul {
+		#menu-principale > ul {
 			overflow: hidden;
 			display: grid;
-			grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+			grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
 			gap: 0.25rem 1rem;
 		}
-		.is-open nav {
+		.nested {
+			display: grid;
+			gap: 0;
+			padding-inline-start: 1.6rem;
+			margin-bottom: 0.4rem;
+		}
+		.nested a {
+			font-size: 0.9rem;
+			padding: 0.3rem 0;
+			opacity: 0.85;
+		}
+		.search-li {
+			display: none;
+		}
+		.is-open #menu-principale {
 			grid-template-rows: 1fr;
 		}
-		.is-open nav ul {
+		.is-open #menu-principale > ul {
 			padding-block: 0.5rem 0.75rem;
 		}
 		nav a {

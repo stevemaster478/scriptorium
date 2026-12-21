@@ -56,6 +56,7 @@ export default {
 		const category = CATEGORIES.includes(data.category) ? data.category : '';
 		const signature = clean(data.signature, 80);
 		const signatureAr = clean(data.signatureAr, 80);
+		const signatureRaw = clean(data.signatureRaw, 80);
 		const script = data.signatureScript === 'ar' ? 'ar' : 'din';
 		if (question.length < 20) return json({ error: 'short' }, 400, origin);
 
@@ -63,7 +64,7 @@ export default {
 		const fence = '````';
 		const body = [
 			`**Disciplina:** ${category || 'non indicata'}`,
-			`**Firma:** ${signature ? `${signature} / ${signatureAr} (mostrare: ${script === 'ar' ? 'arabo' : 'DIN 31635'}${data.approx ? ', resa approssimativa da verificare' : ''})` : 'anonimo'}`,
+			`**Firma:** ${signature ? `${signature} / ${signatureAr} (mostrare: ${script === 'ar' ? 'arabo' : 'DIN 31635'}${data.approx ? ', resa approssimativa da verificare' : ''}) — scritta così: «${signatureRaw}»` : 'anonimo'}`,
 			`**Ricevuta il:** ${today}`,
 			'',
 			fence,
